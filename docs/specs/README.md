@@ -1,0 +1,14 @@
+# Índice de Especificaciones (SDD - Spec-Driven Development)
+
+Este directorio contiene las especificaciones funcionales y técnicas (`SPEC-XXX`) de **Inventario Modular**.
+Toda nueva funcionalidad, mejora visual o refactor relevante debe contar con su Spec aprobada antes de escribir código, siguiendo [TEMPLATE.md](TEMPLATE.md) y la regla del proyecto `.agents/rules/sdd-workflow.md`.
+
+## Ciclo de vida de una Spec
+
+`BORRADOR` → *(aprobación humana)* → `APROBADO` → *(implementación + tests)* → `IMPLEMENTADO`
+
+## Registro de Especificaciones
+
+| ID | Título | Módulo | Estado | Fecha | Archivo |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **SPEC-001** | Modo Modal a Pantalla Completa y Consola de Taller para Equipos (`/admin/equipos`) | `equipos` | `IMPLEMENTADO` | 2026-11-26 | [SPEC-001-equipos-pantalla-completa.md](SPEC-001-equipos-pantalla-completa.md) |
