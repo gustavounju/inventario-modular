@@ -155,8 +155,12 @@ public class UbicacionPageController {
 		private boolean activo = true;
 
 		GuardarUbicacionCommand toCommand() {
-			return new GuardarUbicacionCommand(codigo, nombre, tipo, fuero, responsable, edificio, piso, estado,
-					observaciones, activo);
+			TipoUbicacion tipoFinal = tipo != null ? tipo : TipoUbicacion.OFICINA;
+			EstadoUbicacion estadoFinal = estado != null ? estado : EstadoUbicacion.ACTIVA;
+			String edificioFinal = org.springframework.util.StringUtils.hasText(edificio) ? edificio : nombre;
+			boolean activoFinal = (estadoFinal == EstadoUbicacion.ACTIVA);
+			return new GuardarUbicacionCommand(codigo, nombre, tipoFinal, fuero, responsable, edificioFinal, piso,
+					estadoFinal, observaciones, activoFinal);
 		}
 
 		public String getCodigo() { return codigo; }

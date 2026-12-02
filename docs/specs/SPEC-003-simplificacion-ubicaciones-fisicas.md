@@ -1,6 +1,6 @@
 # SPEC-003: Simplificación del Módulo de Ubicaciones Físicas (`/admin/ubicaciones`)
 
-- **Estado:** BORRADOR *(Pendiente de aprobación humana — Paso 2 SDD)*
+- **Estado:** IMPLEMENTADO *(Paso 4 SDD - Validado)*
 - **Fecha:** 2026-12-02
 - **Módulo afectado:** `ubicaciones` (`/admin/ubicaciones`)
 - **ADRs relacionados:** `ADR-002`, `ADR-006`
