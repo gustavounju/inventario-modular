@@ -121,15 +121,15 @@
 	<!-- Fondo oscuro móvil para cerrar el sidebar al tocar afuera -->
 	<div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
 
-	<!-- Script de aplicación inmediata de tema visual institucional (SPEC-002: Tema Nocturno por defecto) -->
+	<!-- Script de aplicación inmediata de tema visual institucional (SPEC-002: Tema Claro por defecto) -->
 	<script>
 		(function() {
 			try {
-				var saved = localStorage.getItem('modular-app-theme-v2');
-				var theme = (saved === 'dark' || saved === 'light') ? saved : 'dark';
+				var saved = localStorage.getItem('modular-app-theme-v3');
+				var theme = (saved === 'dark' || saved === 'light') ? saved : 'light';
 				document.documentElement.setAttribute('data-theme', theme);
 			} catch (e) {
-				document.documentElement.setAttribute('data-theme', 'dark');
+				document.documentElement.setAttribute('data-theme', 'light');
 			}
 		})();
 	</script>
@@ -207,10 +207,10 @@
 		}
 
 		function applyTheme(theme) {
-			var resolved = (theme === 'light') ? 'light' : 'dark';
+			var resolved = (theme === 'dark') ? 'dark' : 'light';
 			document.documentElement.setAttribute('data-theme', resolved);
 			try {
-				localStorage.setItem('modular-app-theme-v2', resolved);
+				localStorage.setItem('modular-app-theme-v3', resolved);
 			} catch (e) {}
 			var icon = document.getElementById('theme-toggle-icon');
 			var label = document.getElementById('theme-toggle-label');
@@ -226,17 +226,17 @@
 		}
 
 		function toggleTheme() {
-			var current = document.documentElement.getAttribute('data-theme') || 'dark';
+			var current = document.documentElement.getAttribute('data-theme') || 'light';
 			applyTheme(current === 'dark' ? 'light' : 'dark');
 		}
 
 		document.addEventListener('DOMContentLoaded', function() {
 			document.body.classList.add('has-sidebar');
 			try {
-				var saved = localStorage.getItem('modular-app-theme-v2') || 'dark';
+				var saved = localStorage.getItem('modular-app-theme-v3') || 'light';
 				applyTheme(saved);
 			} catch (e) {
-				applyTheme('dark');
+				applyTheme('light');
 			}
 		});
 	</script>

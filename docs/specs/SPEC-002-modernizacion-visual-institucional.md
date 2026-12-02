@@ -1,6 +1,6 @@
 # SPEC-002: Modernización Visual Profesional con Líneas Delicadas (Paleta Institucional)
 
-- **Estado:** IMPLEMENTADO *(Aprobado e implementado con Tema Nocturno por defecto — Paso 4 SDD)*
+- **Estado:** IMPLEMENTADO *(Aprobado e implementado con Tema Claro por defecto — Paso 4 SDD)*
 - **Fecha:** 2026-12-02
 - **Módulo afectado:** `ui-global` (todas las pantallas administrativas que cargan `admin.css`)
 - **ADRs / Docs relacionados:** `docs/arquitectura_visual.md`, `SPEC-001`
