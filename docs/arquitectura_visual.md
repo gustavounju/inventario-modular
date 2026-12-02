@@ -14,8 +14,8 @@ La experiencia prioriza claridad diaria, lectura rapida, formularios previsibles
 - **Superficies**: `#f8fcfe`, `#eaf5fa` y `#edf7fb`, para paneles, filtros y cabeceras de seccion.
 - **Bordes**: `#b8cdd7`, con inputs en `#7f969f` para conservar forma de formulario institucional.
 - **Alertas**: rojo `#c5142d` solo para errores, campos criticos o acciones destructivas.
-- **Modo visual**: el mockup aprobado es claro; si el navegador conserva `data-theme="dark"`,
-  las variables deben seguir resolviendo a la misma paleta institucional clara.
+- **Modo visual (SPEC-002):** El tema por defecto es **Tema Nocturno Institucional** (`data-theme="dark"`, azul profundo `#092f40` / `#0b3c50` con líneas delicadas translúcidas), con alternancia disponible a **Tema Claro Institucional** (`data-theme="light"`, `#dceef7` / `#ffffff`).
+- **Geometría (SPEC-002):** Bordes finos de `1px` translúcidos, radios consistentes (`12px` en tarjetas/tablas/paneles, `8px` en botones/inputs/enlaces y `999px` en badges), cabecera compacta (`58px`) y menú lateral limpio sin cajas rígidas.
 
 ### 2. Disposicion Visual
 

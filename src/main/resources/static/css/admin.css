@@ -5089,3 +5089,427 @@ button[type="submit"].primary-action {
 	background: rgba(0, 0, 0, 0.5);
 	backdrop-filter: blur(2px);
 }
+
+/* ==========================================================================
+   SPEC-002: MODERNIZACIÓN VISUAL PROFESIONAL CON LÍNEAS DELICADAS
+   Paleta Institucional Justicia Jujuy intacta · Tema Nocturno por defecto
+   ========================================================================== */
+
+:root,
+:root[data-theme="light"] {
+	--line-hairline: rgba(1, 71, 96, 0.12);
+	--line-subtle: rgba(1, 71, 96, 0.08);
+	--line-input: rgba(1, 71, 96, 0.22);
+	--shadow-modern: 0 1px 2px rgba(1, 71, 96, 0.04), 0 6px 16px rgba(1, 71, 96, 0.06);
+	--shadow-modern-hover: 0 8px 20px rgba(1, 71, 96, 0.10);
+}
+
+:root[data-theme="dark"] {
+	--bg-canvas: #092f40;
+	--bg-sidebar: #062838;
+	--bg-card: #0b3c50;
+	--bg-card-hover: #10506b;
+	--bg-card-secondary: #0d445a;
+	--bg-input: #062a3a;
+	--border-color: rgba(158, 231, 255, 0.16);
+	--border-subtle: rgba(158, 231, 255, 0.09);
+	--border-input: rgba(158, 231, 255, 0.26);
+	--table-head-bg: #073346;
+	--table-row-hover: #0f4b64;
+	--table-border: rgba(158, 231, 255, 0.12);
+	--line-hairline: rgba(158, 231, 255, 0.16);
+	--line-subtle: rgba(158, 231, 255, 0.09);
+	--line-input: rgba(158, 231, 255, 0.26);
+	--shadow-modern: 0 2px 6px rgba(0, 0, 0, 0.24), 0 10px 24px rgba(0, 0, 0, 0.22);
+	--shadow-modern-hover: 0 10px 26px rgba(0, 0, 0, 0.34);
+}
+
+body {
+	font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+	-webkit-font-smoothing: antialiased;
+	background: var(--bg-canvas) !important;
+	background-image: none !important;
+	color: var(--text-primary) !important;
+}
+
+/* 1. Cabecera Institucional Estilizada y Compacta (58px) */
+.judicial-global-header {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: space-between !important;
+	height: 58px !important;
+	min-height: 58px !important;
+	padding: 0 24px !important;
+	background: linear-gradient(90deg, #005f84 0%, #006f99 55%, #007aa8 100%) !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+	box-shadow: 0 2px 10px rgba(1, 71, 96, 0.22) !important;
+}
+
+.judicial-brand {
+	min-height: 0 !important;
+	padding: 0 !important;
+}
+
+.judicial-brand h1 {
+	font-family: "Georgia", "Palatino Linotype", serif !important;
+	font-style: italic !important;
+	font-weight: 400 !important;
+	font-size: clamp(17px, 2vw, 22px) !important;
+	line-height: 1.1 !important;
+	text-shadow: none !important;
+	color: #ffffff !important;
+}
+
+.judicial-main-nav {
+	background: transparent !important;
+	min-height: 0 !important;
+	padding: 0 !important;
+	gap: 4px !important;
+}
+
+.judicial-main-nav a,
+.judicial-main-nav button {
+	min-height: 34px !important;
+	padding: 6px 13px !important;
+	border: 0 !important;
+	border-radius: 8px !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+	color: rgba(255, 255, 255, 0.9) !important;
+	transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+.judicial-main-nav a:hover,
+.judicial-main-nav a.is-active,
+.judicial-main-nav button:hover {
+	background: rgba(255, 255, 255, 0.18) !important;
+	color: #ffffff !important;
+}
+
+/* 2. Ajuste de Layout Shell y Sidebar debajo de la cabecera de 58px */
+.shell-wide {
+	padding-top: 78px !important;
+	padding-left: 28px !important;
+	padding-right: 28px !important;
+	background: var(--bg-canvas) !important;
+}
+
+.shell {
+	padding-top: 78px !important;
+	background: var(--bg-canvas) !important;
+}
+
+.app-sidebar {
+	top: 58px !important;
+	width: 248px !important;
+	padding: 18px 12px !important;
+	background: var(--bg-sidebar) !important;
+	border-right: 1px solid var(--line-hairline) !important;
+}
+
+@media (min-width: 992px) {
+	.shell-wide {
+		margin-left: 248px !important;
+		width: calc(100% - 248px) !important;
+		max-width: calc(100% - 248px) !important;
+	}
+}
+
+/* 3. Enlaces del Menú Lateral Limpios (sin recuadros duros) */
+.side-title,
+.sidebar-section-title {
+	font-size: 11px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.06em !important;
+	color: var(--text-muted) !important;
+	padding: 0 10px 6px !important;
+	margin: 0 !important;
+}
+
+.sidebar-nav {
+	gap: 16px !important;
+}
+
+.sidebar-section {
+	gap: 3px !important;
+}
+
+.sidebar-link {
+	min-height: 36px !important;
+	padding: 8px 12px !important;
+	border-radius: 8px !important;
+	border: 1px solid transparent !important;
+	background: transparent !important;
+	color: var(--text-primary) !important;
+	font-size: 13.5px !important;
+	font-weight: 500 !important;
+	transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+.sidebar-link:hover {
+	background: rgba(73, 185, 223, 0.12) !important;
+	border-color: transparent !important;
+	color: var(--text-primary) !important;
+}
+
+:root[data-theme="light"] .sidebar-link:hover {
+	background: rgba(0, 111, 153, 0.09) !important;
+	color: #014760 !important;
+}
+
+.sidebar-link.is-active {
+	background: #006f99 !important;
+	border-color: rgba(255, 255, 255, 0.12) !important;
+	color: #ffffff !important;
+	font-weight: 600 !important;
+	box-shadow: 0 2px 8px rgba(0, 111, 153, 0.28) !important;
+}
+
+.sidebar-user-footer {
+	border-top: 1px solid var(--line-hairline) !important;
+}
+
+/* 4. Topbar del Área de Contenido */
+.panel-topbar {
+	border-bottom: 1px solid var(--line-hairline) !important;
+	padding-bottom: 14px !important;
+}
+
+.panel-branding h1,
+#panel-title,
+.task-viewer-hero h2,
+.decision-hero h2 {
+	color: var(--text-primary) !important;
+	font-size: 22px !important;
+	font-weight: 700 !important;
+	letter-spacing: -0.015em !important;
+}
+
+.theme-toggle-btn,
+.topbar-apk-link,
+.user-session-pill {
+	background: var(--bg-card) !important;
+	border: 1px solid var(--line-hairline) !important;
+	border-radius: 999px !important;
+	color: var(--text-primary) !important;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* 5. Tarjetas, Paneles y Contenedores con Líneas Delicadas y Radios Modernos (12px) */
+.status-panel,
+.modules-section,
+.attributes-section,
+.module-card,
+.metric-card,
+.task-metric-card,
+.decision-metric,
+.responsive-table,
+.user-list-section,
+.domain-user-section,
+.inline-edit-card,
+.collapsible-card,
+.attribute-card,
+.timeline-card,
+.task-board,
+.task-create-panel,
+.task-viewer-filter,
+.decision-hero,
+.decision-panel,
+.decision-mode-card,
+.stock-bulk-panel,
+.script-copy-panel,
+.search-form,
+.dashboard-filter-form {
+	border: 1px solid var(--line-hairline) !important;
+	border-radius: 12px !important;
+	background: var(--bg-card) !important;
+	box-shadow: var(--shadow-modern) !important;
+	color: var(--text-primary) !important;
+}
+
+.shell-wide .status-panel,
+.shell-wide .admin-users-panel {
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+.metric-card {
+	border-left: 1px solid var(--line-hairline) !important;
+	border-top: 3px solid var(--accent-primary) !important;
+	transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.metric-card:hover {
+	transform: translateY(-2px);
+	box-shadow: var(--shadow-modern-hover) !important;
+}
+
+.metric-card.border-green { border-top-color: #16a34a !important; }
+.metric-card.border-yellow { border-top-color: #d97706 !important; }
+.metric-card.border-orange { border-top-color: #ea580c !important; }
+
+.metric-card-value,
+.metric-card strong {
+	color: var(--text-primary) !important;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700 !important;
+}
+
+.section-header {
+	background: var(--bg-card-secondary) !important;
+	border-bottom: 1px solid var(--line-hairline) !important;
+	border-radius: 12px 12px 0 0 !important;
+	padding: 12px 16px !important;
+}
+
+.section-header h2,
+.section-header h3,
+.panel-header h3 {
+	color: var(--text-primary) !important;
+}
+
+/* 6. Tablas Modernas (Respetando Tema Nocturno y Claro) */
+table {
+	background: transparent !important;
+}
+
+thead th,
+th {
+	background: var(--table-head-bg) !important;
+	color: var(--text-muted) !important;
+	font-size: 11.5px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.045em !important;
+	border-bottom: 1px solid var(--line-hairline) !important;
+	padding: 11px 16px !important;
+}
+
+tbody td,
+td {
+	color: var(--text-primary) !important;
+	border-top: 0 !important;
+	border-bottom: 1px solid var(--line-subtle) !important;
+	padding: 12px 16px !important;
+}
+
+tbody tr:hover {
+	background: var(--table-row-hover) !important;
+}
+
+/* 7. Inputs, Selects, Textareas y Botones Modernos (8px) */
+input,
+select,
+textarea {
+	background: var(--bg-input) !important;
+	border: 1px solid var(--line-input) !important;
+	border-radius: 8px !important;
+	color: var(--text-primary) !important;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+	border-color: var(--accent-primary) !important;
+	outline: none !important;
+	box-shadow: 0 0 0 3px var(--accent-focus) !important;
+}
+
+button,
+.primary-action,
+.secondary-action,
+.danger-action,
+.sidebar-logout-btn,
+.logout-pill-btn {
+	border-radius: 8px !important;
+	transition: all 0.15s ease !important;
+}
+
+.primary-action,
+.primary,
+button[type="submit"].primary-action {
+	background: #006f99 !important;
+	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	color: #ffffff !important;
+	font-weight: 600 !important;
+}
+
+.primary-action:hover,
+.primary:hover,
+button[type="submit"].primary-action:hover {
+	background: #005777 !important;
+}
+
+.secondary-action,
+.secondary {
+	background: var(--bg-card-secondary) !important;
+	border: 1px solid var(--line-input) !important;
+	color: var(--text-primary) !important;
+	font-weight: 600 !important;
+}
+
+.secondary-action:hover,
+.secondary:hover {
+	border-color: var(--accent-primary) !important;
+	color: var(--accent-primary) !important;
+	background: var(--bg-card-hover) !important;
+}
+
+/* 8. Badges y Píldoras Delicadas (999px) */
+.authorization-badge,
+.count-badge,
+.step-badge,
+.status-badge,
+.badge,
+.user-badge,
+.stock-bulk-chip,
+.quick-code-pill {
+	border-radius: 999px !important;
+	border: 1px solid var(--line-hairline) !important;
+	background: var(--badge-bg) !important;
+	color: var(--badge-text) !important;
+	padding: 3px 10px !important;
+}
+
+.authorization-badge.is-authorized,
+.status-badge.is-authorized,
+.badge.done {
+	background: rgba(22, 163, 74, 0.14) !important;
+	border-color: rgba(22, 163, 74, 0.30) !important;
+	color: #4ade80 !important;
+}
+
+:root[data-theme="light"] .authorization-badge.is-authorized,
+:root[data-theme="light"] .status-badge.is-authorized,
+:root[data-theme="light"] .badge.done {
+	color: #15803d !important;
+}
+
+.authorization-badge.is-pending,
+.status-badge.is-pending,
+.badge.pending {
+	background: rgba(217, 119, 6, 0.15) !important;
+	border-color: rgba(217, 119, 6, 0.32) !important;
+	color: #fbbf24 !important;
+}
+
+:root[data-theme="light"] .authorization-badge.is-pending,
+:root[data-theme="light"] .status-badge.is-pending,
+:root[data-theme="light"] .badge.pending {
+	color: #b45309 !important;
+}
+
+@media (max-width: 991px) {
+	.shell-wide {
+		margin-left: 0 !important;
+		width: 100% !important;
+		max-width: 100% !important;
+		padding-top: 74px !important;
+	}
+	.app-sidebar {
+		top: 58px !important;
+	}
+}
+

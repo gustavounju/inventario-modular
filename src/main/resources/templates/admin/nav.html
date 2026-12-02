@@ -121,15 +121,15 @@
 	<!-- Fondo oscuro móvil para cerrar el sidebar al tocar afuera -->
 	<div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
 
-	<!-- Script de aplicación inmediata de tema visual institucional (respeta preferencia guardada) -->
+	<!-- Script de aplicación inmediata de tema visual institucional (SPEC-002: Tema Nocturno por defecto) -->
 	<script>
 		(function() {
 			try {
-				var saved = localStorage.getItem('modular-app-theme');
-				var theme = (saved === 'dark' || saved === 'light') ? saved : 'light';
+				var saved = localStorage.getItem('modular-app-theme-v2');
+				var theme = (saved === 'dark' || saved === 'light') ? saved : 'dark';
 				document.documentElement.setAttribute('data-theme', theme);
 			} catch (e) {
-				document.documentElement.setAttribute('data-theme', 'light');
+				document.documentElement.setAttribute('data-theme', 'dark');
 			}
 		})();
 	</script>
@@ -207,10 +207,10 @@
 		}
 
 		function applyTheme(theme) {
-			var resolved = (theme === 'dark') ? 'dark' : 'light';
+			var resolved = (theme === 'light') ? 'light' : 'dark';
 			document.documentElement.setAttribute('data-theme', resolved);
 			try {
-				localStorage.setItem('modular-app-theme', resolved);
+				localStorage.setItem('modular-app-theme-v2', resolved);
 			} catch (e) {}
 			var icon = document.getElementById('theme-toggle-icon');
 			var label = document.getElementById('theme-toggle-label');
@@ -226,17 +226,17 @@
 		}
 
 		function toggleTheme() {
-			var current = document.documentElement.getAttribute('data-theme') || 'light';
+			var current = document.documentElement.getAttribute('data-theme') || 'dark';
 			applyTheme(current === 'dark' ? 'light' : 'dark');
 		}
 
 		document.addEventListener('DOMContentLoaded', function() {
 			document.body.classList.add('has-sidebar');
 			try {
-				var saved = localStorage.getItem('modular-app-theme') || 'light';
+				var saved = localStorage.getItem('modular-app-theme-v2') || 'dark';
 				applyTheme(saved);
 			} catch (e) {
-				applyTheme('light');
+				applyTheme('dark');
 			}
 		});
 	</script>

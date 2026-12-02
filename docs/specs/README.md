@@ -12,3 +12,4 @@ Toda nueva funcionalidad, mejora visual o refactor relevante debe contar con su 
 | ID | Título | Módulo | Estado | Fecha | Archivo |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **SPEC-001** | Modo Modal a Pantalla Completa y Consola de Taller para Equipos (`/admin/equipos`) | `equipos` | `IMPLEMENTADO` | 2026-11-26 | [SPEC-001-equipos-pantalla-completa.md](SPEC-001-equipos-pantalla-completa.md) |
+| **SPEC-002** | Modernización Visual Profesional con Líneas Delicadas (Tema Nocturno por defecto) | `ui-global` | `IMPLEMENTADO` | 2026-12-02 | [SPEC-002-modernizacion-visual-institucional.md](SPEC-002-modernizacion-visual-institucional.md) |

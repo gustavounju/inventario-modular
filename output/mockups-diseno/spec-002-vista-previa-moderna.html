@@ -1,0 +1,862 @@
+<!doctype html>
+<!doctype html>
+<html lang="es" data-theme="light" data-design="modern">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vista Previa SPEC-002 · Modernización Visual Institucional</title>
+  <style>
+    /* =====================================================================
+       PALETA INSTITUCIONAL INTACTA (PODER JUDICIAL DE JUJUY)
+       ===================================================================== */
+    :root,
+    :root[data-theme="light"] {
+      --bg-canvas: #dceef7;
+      --bg-sidebar: #d4e8f1;
+      --bg-card: #ffffff;
+      --bg-card-soft: #f8fcfe;
+      --bg-card-hover: #eaf5fa;
+      --bg-input: #ffffff;
+
+      --accent-primary: #006f99;
+      --accent-hover: #005777;
+      --accent-deep: #014760;
+      --accent-focus: rgba(0, 111, 153, 0.16);
+      --accent-danger: #c5142d;
+
+      --text-primary: #102b3a;
+      --text-secondary: #365666;
+      --text-muted: #526a78;
+      --text-link: #006f99;
+
+      /* Líneas delicadas (Hairlines) */
+      --line-hairline: rgba(1, 71, 96, 0.12);
+      --line-subtle: rgba(1, 71, 96, 0.08);
+      --line-input: rgba(1, 71, 96, 0.22);
+      --line-legacy: #b8cdd7;
+
+      --table-head-bg: #eef7fb;
+      --table-row-hover: #f4fafd;
+
+      --shadow-soft: 0 1px 2px rgba(1, 71, 96, 0.04), 0 6px 16px rgba(1, 71, 96, 0.06);
+      --shadow-legacy: 0 14px 30px rgba(0, 71, 96, 0.14);
+    }
+
+    :root[data-theme="dark"] {
+      --bg-canvas: #092f40;
+      --bg-sidebar: #062838;
+      --bg-card: #0b3c50;
+      --bg-card-soft: #0d445a;
+      --bg-card-hover: #10506b;
+      --bg-input: #062a3a;
+
+      --accent-primary: #49b9df;
+      --accent-hover: #7ed5ef;
+      --accent-deep: #c5eefc;
+      --accent-focus: rgba(73, 185, 223, 0.24);
+      --accent-danger: #ff6b7b;
+
+      --text-primary: #f4fbfe;
+      --text-secondary: #c5dce6;
+      --text-muted: #9cb8c5;
+      --text-link: #9ee7ff;
+
+      --line-hairline: rgba(158, 231, 255, 0.16);
+      --line-subtle: rgba(158, 231, 255, 0.09);
+      --line-input: rgba(158, 231, 255, 0.28);
+      --line-legacy: #2c6a82;
+
+      --table-head-bg: #073346;
+      --table-row-hover: #0f4b64;
+
+      --shadow-soft: 0 2px 6px rgba(0, 0, 0, 0.24), 0 10px 24px rgba(0, 0, 0, 0.22);
+      --shadow-legacy: 0 18px 44px rgba(0, 32, 45, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =====================================================================
+       BARRA FLOTANTE DE COMPARACIÓN (SOLO PARA ESTA VISTA PREVIA)
+       ===================================================================== */
+    .preview-banner {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .preview-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .preview-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .preview-btn.is-active {
+      background: #006f99;
+      border-color: #38bdf8;
+    }
+
+    /* =====================================================================
+       CABECERA INSTITUCIONAL
+       ===================================================================== */
+    .judicial-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1200;
+      background: #006f99;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      transition: all 0.2s ease;
+    }
+
+    :root[data-design="modern"] .judicial-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 58px;
+      padding: 0 24px;
+      background: linear-gradient(90deg, #005f84 0%, #006f99 55%, #007aa8 100%);
+      box-shadow: 0 2px 10px rgba(1, 71, 96, 0.18);
+    }
+
+    :root[data-design="modern"] .judicial-brand h1 {
+      margin: 0;
+      font-family: "Georgia", "Palatino Linotype", serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 22px;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      text-shadow: none;
+    }
+
+    :root[data-design="modern"] .judicial-brand span {
+      font-family: "Segoe UI", sans-serif;
+      font-style: normal;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    :root[data-design="modern"] .judicial-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    :root[data-design="modern"] .judicial-nav a {
+      color: rgba(255, 255, 255, 0.88);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    :root[data-design="modern"] .judicial-nav a:hover,
+    :root[data-design="modern"] .judicial-nav a.is-active {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    /* Estilo Legacy para comparación */
+    :root[data-design="legacy"] .judicial-header {
+      display: block;
+    }
+
+    :root[data-design="legacy"] .judicial-brand {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      padding: 10px 28px 6px;
+    }
+
+    :root[data-design="legacy"] .judicial-brand h1 {
+      margin: 0;
+      font-family: "Palatino Linotype", Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 38px;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.28), 0 4px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    :root[data-design="legacy"] .judicial-brand span {
+      font-size: 14px;
+      opacity: 0.7;
+    }
+
+    :root[data-design="legacy"] .judicial-nav {
+      display: flex;
+      padding: 0 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    :root[data-design="legacy"] .judicial-nav a {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    :root[data-design="legacy"] .judicial-nav a.is-active {
+      background: #005777;
+    }
+
+    /* =====================================================================
+       SIDEBAR LATERAL
+       ===================================================================== */
+    .app-sidebar {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 248px;
+      background: var(--bg-sidebar);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+
+    :root[data-design="modern"] .app-sidebar {
+      top: 58px;
+      padding: 18px 12px;
+      border-right: 1px solid var(--line-hairline);
+      background: color-mix(in srgb, var(--bg-sidebar) 88%, var(--bg-card));
+    }
+
+    :root[data-design="legacy"] .app-sidebar {
+      top: 112px;
+      padding: 16px 12px;
+      border-right: 1px solid var(--line-legacy);
+    }
+
+    .sidebar-section {
+      margin-bottom: 18px;
+    }
+
+    .sidebar-section-title {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 10px 6px;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      transition: all 0.15s ease;
+      margin-bottom: 3px;
+    }
+
+    :root[data-design="modern"] .sidebar-link {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight: 500;
+    }
+
+    :root[data-design="modern"] .sidebar-link:hover {
+      background: rgba(0, 111, 153, 0.09);
+      color: var(--accent-deep);
+    }
+
+    :root[data-design="modern"] .sidebar-link.is-active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 111, 153, 0.24);
+    }
+
+    :root[data-design="legacy"] .sidebar-link {
+      padding: 9px 10px;
+      border-radius: 0;
+      border: 1px solid var(--line-legacy);
+      background: var(--bg-card-soft);
+      margin-bottom: 6px;
+    }
+
+    :root[data-design="legacy"] .sidebar-link.is-active {
+      background: #005777;
+      border-color: #005777;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       CONTENIDO PRINCIPAL
+       ===================================================================== */
+    .shell-wide {
+      margin-left: 248px;
+      min-height: 100vh;
+      transition: all 0.2s ease;
+    }
+
+    :root[data-design="modern"] .shell-wide {
+      padding: 80px 30px 90px;
+    }
+
+    :root[data-design="legacy"] .shell-wide {
+      padding: 132px 24px 90px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line-hairline);
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .page-subtitle {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--line-hairline);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    :root[data-design="modern"] .session-pill {
+      border-radius: 999px;
+      box-shadow: 0 1px 3px rgba(1, 71, 96, 0.05);
+    }
+
+    :root[data-design="legacy"] .session-pill {
+      border-radius: 0;
+      border-color: var(--line-legacy);
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    :root[data-design="modern"] .kpi-card {
+      border: 1px solid var(--line-hairline);
+      border-top: 3px solid var(--kpi-accent, var(--accent-primary));
+      border-radius: 12px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    :root[data-design="modern"] .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(1, 71, 96, 0.10);
+    }
+
+    :root[data-design="legacy"] .kpi-card {
+      border: 1px solid var(--line-legacy);
+      border-radius: 0;
+      box-shadow: var(--shadow-legacy);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-deep);
+      line-height: 1.1;
+    }
+
+    .kpi-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Panel / Tabla */
+    .panel-card {
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+
+    :root[data-design="modern"] .panel-card {
+      border: 1px solid var(--line-hairline);
+      border-radius: 12px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    :root[data-design="legacy"] .panel-card {
+      border: 1px solid var(--line-legacy);
+      border-radius: 0;
+      box-shadow: var(--shadow-legacy);
+    }
+
+    .panel-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--bg-card-soft);
+      border-bottom: 1px solid var(--line-hairline);
+    }
+
+    .search-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .field-input,
+    .field-select {
+      height: 36px;
+      padding: 0 12px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 13.5px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    :root[data-design="modern"] .field-input,
+    :root[data-design="modern"] .field-select {
+      border: 1px solid var(--line-input);
+      border-radius: 8px;
+    }
+
+    :root[data-design="modern"] .field-input:focus,
+    :root[data-design="modern"] .field-select:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-focus);
+    }
+
+    :root[data-design="legacy"] .field-input,
+    :root[data-design="legacy"] .field-select {
+      border: 1px solid #7f969f;
+      border-radius: 0;
+    }
+
+    .btn {
+      height: 36px;
+      padding: 0 15px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    :root[data-design="modern"] .btn {
+      border-radius: 8px;
+    }
+
+    :root[data-design="legacy"] .btn {
+      border-radius: 0;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--line-input);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      background: var(--bg-card-hover);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 11px 16px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.045em;
+      color: var(--text-muted);
+      background: var(--table-head-bg);
+      border-bottom: 1px solid var(--line-hairline);
+    }
+
+    tbody td {
+      padding: 13px 16px;
+      font-size: 13.5px;
+      border-bottom: 1px solid var(--line-subtle);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--table-row-hover);
+    }
+
+    .host-name {
+      font-weight: 700;
+      color: var(--text-link);
+    }
+
+    .sub-text {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    :root[data-design="modern"] .pill {
+      border-radius: 999px;
+    }
+
+    :root[data-design="legacy"] .pill {
+      border-radius: 0;
+    }
+
+    .pill-ok {
+      background: rgba(22, 163, 74, 0.11);
+      color: #15803d;
+      border-color: rgba(22, 163, 74, 0.25);
+    }
+
+    .pill-warn {
+      background: rgba(217, 119, 6, 0.12);
+      color: #b45309;
+      border-color: rgba(217, 119, 6, 0.28);
+    }
+
+    .pill-net {
+      background: rgba(0, 111, 153, 0.10);
+      color: #006f99;
+      border-color: rgba(0, 111, 153, 0.24);
+    }
+
+    :root[data-theme="dark"] .pill-ok {
+      color: #86efac;
+    }
+
+    :root[data-theme="dark"] .pill-warn {
+      color: #fde047;
+    }
+
+    :root[data-theme="dark"] .pill-net {
+      color: #7dd3fc;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-ok {
+      background: #16a34a;
+    }
+
+    .dot-warn {
+      background: #d97706;
+    }
+
+    .dot-net {
+      background: #0284c7;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- CABECERA INSTITUCIONAL -->
+  <header class="judicial-header">
+    <div class="judicial-brand">
+      <h1>Poder Judicial de la Provincia de Jujuy <span>v1.0.6</span></h1>
+    </div>
+    <nav class="judicial-nav">
+      <a href="#" class="is-active">Inventario</a>
+      <a href="#">Stock</a>
+      <a href="#">Tareas</a>
+      <a href="#">Reportes</a>
+      <a href="#">Cerrar sesión</a>
+    </nav>
+  </header>
+
+  <!-- MENÚ LATERAL -->
+  <aside class="app-sidebar">
+    <div>
+      <div class="sidebar-section">
+        <span class="sidebar-section-title">Principal</span>
+        <a class="sidebar-link" href="#">Panel General</a>
+      </div>
+      <div class="sidebar-section">
+        <span class="sidebar-section-title">Inventario</span>
+        <a class="sidebar-link is-active" href="#">Equipos</a>
+        <a class="sidebar-link" href="#">Stock del Taller</a>
+        <a class="sidebar-link" href="#">Diferencias (Gemelo)</a>
+      </div>
+      <div class="sidebar-section">
+        <span class="sidebar-section-title">Operaciones</span>
+        <a class="sidebar-link" href="#">Actas y Movimientos</a>
+        <a class="sidebar-link" href="#">Reportes</a>
+        <a class="sidebar-link" href="#">Tareas Técnicas</a>
+        <a class="sidebar-link" href="#">Visor de Tareas</a>
+      </div>
+      <div class="sidebar-section">
+        <span class="sidebar-section-title">Administración</span>
+        <a class="sidebar-link" href="#">Ubicaciones Físicas</a>
+        <a class="sidebar-link" href="#">Usuarios y Permisos</a>
+        <a class="sidebar-link" href="#">Plano de IPs (Red)</a>
+      </div>
+    </div>
+    <div style="border-top:1px solid var(--line-hairline); padding-top:12px; font-size:12px; color:var(--text-muted);">
+      <strong style="color:var(--text-primary); display:block;">Gustavo Murad</strong>
+      @gmurad · Taller Informática
+    </div>
+  </aside>
+
+  <!-- CONTENIDO -->
+  <main class="shell-wide">
+    <div class="topbar-row">
+      <div>
+        <h2 class="page-title">Panel Operativo de Inventario</h2>
+        <p class="page-subtitle">Centro Judicial San Pedro · Taller Informática</p>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span class="session-pill">🏛️ Modo Producción</span>
+        <span class="session-pill">👤 Gustavo Murad (@gmurad)</span>
+      </div>
+    </div>
+
+    <!-- TARJETAS KPI -->
+    <section class="kpi-grid">
+      <div class="kpi-card" style="--kpi-accent: #006f99;">
+        <span class="kpi-label">Total Equipos</span>
+        <strong class="kpi-value">142</strong>
+        <span class="kpi-hint">Parque activo en producción</span>
+      </div>
+      <div class="kpi-card" style="--kpi-accent: #16a34a;">
+        <span class="kpi-label">Sincronizados</span>
+        <strong class="kpi-value" style="color:#15803d;">128</strong>
+        <span class="kpi-hint">Gemelo digital verificado</span>
+      </div>
+      <div class="kpi-card" style="--kpi-accent: #d97706;">
+        <span class="kpi-label">Pendientes Gemelo</span>
+        <strong class="kpi-value" style="color:#b45309;">11</strong>
+        <span class="kpi-hint">Requieren validación técnica</span>
+      </div>
+      <div class="kpi-card" style="--kpi-accent: #ea580c;">
+        <span class="kpi-label">En Taller</span>
+        <strong class="kpi-value" style="color:#c2410c;">3</strong>
+        <span class="kpi-hint">En armado o alistamiento</span>
+      </div>
+    </section>
+
+    <!-- PANEL CON BUSCADOR Y TABLA -->
+    <section class="panel-card">
+      <div class="panel-toolbar">
+        <div class="search-group">
+          <input class="field-input" type="search" placeholder="🔎 Buscar PC, usuario, fuero o IP..."
+            style="width:280px;">
+          <select class="field-select">
+            <option>Todos los Fueros</option>
+            <option>Tribunal de Familia</option>
+            <option>Juzgado Civil y Comercial</option>
+            <option>Sistemas</option>
+          </select>
+          <button class="btn btn-secondary">Filtrar</button>
+        </div>
+        <div class="search-group">
+          <button class="btn btn-secondary">🖨️ Registrar Impresora</button>
+          <button class="btn btn-primary">＋ Armar PC Taller</button>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Equipo / Host</th>
+            <th>Usuario Asignado</th>
+            <th>Fuero / Dependencia</th>
+            <th>Red (IP / MAC)</th>
+            <th>Estado Gemelo</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <span class="host-name">SISTEMAS-105</span>
+              <span class="sub-text">Windows 11 Pro · S/N 201278336508</span>
+            </td>
+            <td><strong>Gustavo Murad</strong><span class="sub-text">@gmurad</span></td>
+            <td>Sistemas<span class="sub-text">Sede Principal</span></td>
+            <td><code>10.15.3.139</code><span class="sub-text">F0:2F:74:20:82:F8</span></td>
+            <td><span class="pill pill-ok"><span class="dot dot-ok"></span> Sincronizado</span></td>
+            <td>
+              <button class="btn btn-secondary" style="height:30px; padding:0 10px; font-size:12px;">Ver Ficha</button>
+              <button class="btn btn-secondary" style="height:30px; padding:0 10px; font-size:12px;">Acta</button>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <span class="host-name">TFSIIIV7000018</span>
+              <span class="sub-text">Windows 10 Pro · Ryzen 3 3200G</span>
+            </td>
+            <td><strong>José Zambrano</strong><span class="sub-text">@jzambrano</span></td>
+            <td>Tribunal de Familia<span class="sub-text">Sala III - Vocalía 7</span></td>
+            <td><code>10.15.1.78</code><span class="sub-text">30:56:0F:98:A5:04</span></td>
+            <td><span class="pill pill-warn"><span class="dot dot-warn"></span> Pendiente Gemelo</span></td>
+            <td>
+              <button class="btn btn-primary" style="height:30px; padding:0 10px; font-size:12px;">Registrar
+                Gemelo</button>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <span class="host-name">RICOH AFICIO SP 3510DN</span>
+              <span class="sub-text">Dispositivo Compartido en Red</span>
+            </td>
+            <td><span class="pill pill-net"><span class="dot dot-net"></span> Impresora en Red</span></td>
+            <td>Sistemas<span class="sub-text">Sede Principal</span></td>
+            <td><code>10.15.2.50</code><span class="sub-text">🔗 4 PCs conectadas</span></td>
+            <td><span class="pill pill-net"><span class="dot dot-net"></span> Activa en Red</span></td>
+            <td>
+              <button class="btn btn-secondary" style="height:30px; padding:0 10px; font-size:12px;">Ver
+                Vinculados</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- CONTROLES DE COMPARACIÓN -->
+  <div class="preview-banner">
+    <span>Comparar:</span>
+    <button class="preview-btn is-active" id="btn-modern" onclick="setDesign('modern')">✨ Nuevo (SPEC-002)</button>
+    <button class="preview-btn" id="btn-legacy" onclick="setDesign('legacy')">📦 Anterior</button>
+    <button class="preview-btn" id="btn-theme" onclick="toggleTheme()">🌙 Tema Nocturno</button>
+  </div>
+
+  <script>
+    function setDesign(mode) {
+      document.documentElement.setAttribute('data-design', mode);
+      document.getElementById('btn-modern').classList.toggle('is-active', mode === 'modern');
+      document.getElementById('btn-legacy').classList.toggle('is-active', mode === 'legacy');
+    }
+    function toggleTheme() {
+      const curr = document.documentElement.getAttribute('data-theme');
+      const next = curr === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      document.getElementById('btn-theme').textContent = next === 'dark' ? '☀️ Tema Claro' : '🌙 Tema Nocturno';
+    }
+  </script>
+</body>
+
+</html>
