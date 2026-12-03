@@ -101,121 +101,47 @@
 		function renderizarWidget(data) {
 			if (!data) return;
 
-			// 1. Líder Izquierda
-			if (data.lider) {
-				candidateLeft.innerHTML = `
-					<span class="electoral-candidate-name">
-						<span class="electoral-dot" style="background-color: ${data.lider.color};"></span>
-						${escapeHtml(data.lider.nombreVisible)}
-					</span>
-					<strong class="electoral-candidate-num">${data.lider.realizadas}</strong>
-				`;
-			} else {
-				candidateLeft.innerHTML = `
-					<span class="electoral-candidate-name" style="opacity: 0.6;">Sin tareas cerradas</span>
-					<strong class="electoral-candidate-num">0</strong>
-				`;
-			}
-
-			// 2. Marcador Central
-			targetNum.textContent = data.totalRealizadas;
-			const pendInfo = data.pendientesDetalle;
-			if (pendInfo && pendInfo.enProceso > 0) {
-				subCenter.textContent = `${data.totalPendientes} activas (${pendInfo.sinAsignar} nuevas + ${pendInfo.enProceso} en proceso)`;
-			} else {
-				subCenter.textContent = `${data.totalPendientes} por asignar / pendientes`;
-			}
-
-			// 3. Segundo Derecha
-			if (data.segundo) {
-				candidateRight.innerHTML = `
-					<strong class="electoral-candidate-num">${data.segundo.realizadas}</strong>
-					<span class="electoral-candidate-name">
-						${escapeHtml(data.segundo.nombreVisible)}
-						<span class="electoral-dot" style="background-color: ${data.segundo.color};"></span>
-					</span>
-				`;
-			} else if (data.tecnicos && data.tecnicos.length === 1) {
-				candidateRight.innerHTML = `
-					<strong class="electoral-candidate-num">100%</strong>
-					<span class="electoral-candidate-name" style="font-size: 0.95rem; opacity: 0.85;">Total realizadas</span>
-				`;
-			} else {
-				candidateRight.innerHTML = `
-					<strong class="electoral-candidate-num">0</strong>
-					<span class="electoral-candidate-name" style="opacity: 0.6;">Equipo técnico</span>
-				`;
-			}
-
-			// 4. Barra Segmentada (asociada por data-username)
-			let slicesHtml = '';
 			const tecnicos = data.tecnicos || [];
+			const pend = data.pendientesDetalle;
+			const enProceso = pend ? (pend.enProceso ?? 0) : 0;
+			const sinAsignar = pend ? (pend.sinAsignar ?? 0) : (data.totalPendientes ?? 0);
 
-			if (data.totalTareas === 0) {
-				slicesHtml = `
-					<div class="electoral-bar-slice is-pending"
-						 style="width: 100%;"
-						 data-title="Sin tareas registradas"
-						 data-sub="0 tareas en este período"></div>
-				`;
-			} else {
-				tecnicos.forEach(tec => {
-					if (tec.porcentajeDelTotal > 0) {
-						slicesHtml += `
-							<div class="electoral-bar-slice"
-								 style="width: ${tec.porcentajeDelTotal}%; background-color: ${tec.color};"
-								 data-title="${escapeHtml(tec.nombreVisible)}"
-								 data-sub="${tec.realizadas} tareas realizadas (${tec.porcentajeDelTotal}% del total)"
-								 data-username="${escapeHtml(tec.username)}"
-								 data-color="${tec.color}"></div>
+			// 1. Actualizar los 4 KPIs claros (SPEC-005)
+			const kpiResueltas = widget.querySelector('#rend-kpi-resueltas');
+			const kpiEnProceso = widget.querySelector('#rend-kpi-en-proceso');
+			const kpiSinAsignar = widget.querySelector('#rend-kpi-sin-asignar');
+			if (kpiResueltas) kpiResueltas.textContent = data.totalRealizadas ?? 0;
+			if (kpiEnProceso) kpiEnProceso.textContent = enProceso;
+			if (kpiSinAsignar) kpiSinAsignar.textContent = sinAsignar;
+
+			// 2. Desglose limpio por Técnico
+			if (legend) {
+				if (tecnicos.length === 0) {
+					legend.innerHTML = `<p class="rend-tech-empty">Todavía no se cerraron tareas en este período. Seleccione <strong>Esta Semana</strong>, <strong>Este Mes</strong> o <strong>Histórico</strong> para ver el desempeño por técnico.</p>`;
+				} else {
+					let legendHtml = '';
+					tecnicos.forEach((tec, idx) => {
+						const pct = tec.porcentajeDeRealizadas ?? 0;
+						legendHtml += `
+							<button type="button" class="electoral-chip rend-tech-card" data-idx="${idx}" data-username="${escapeHtml(tec.username)}" data-color="${tec.color}">
+								<span class="rend-tech-card-top">
+									<span class="rend-tech-name">
+										<span class="electoral-dot" style="background-color: ${tec.color};"></span>
+										<strong>${escapeHtml(tec.nombreVisible)}</strong>
+									</span>
+									<span class="rend-tech-count">${tec.realizadas} (${pct}%)</span>
+								</span>
+								<span class="rend-tech-bar">
+									<span class="rend-tech-bar-fill" style="width:${pct}%; background-color:${tec.color};"></span>
+								</span>
+							</button>
 						`;
-					}
-				});
-
-				if (data.porcentajePendientes > 0) {
-					const pend = data.pendientesDetalle;
-					const subDesc = (pend && pend.enProceso > 0)
-						? `${data.totalPendientes} tareas activas (${pend.sinAsignar} nuevas + ${pend.enProceso} en proceso, ${data.porcentajePendientes}% del total)`
-						: `${data.totalPendientes} tareas pendientes (${data.porcentajePendientes}% del total)`;
-					slicesHtml += `
-						<div class="electoral-bar-slice is-pending"
-							 style="width: ${data.porcentajePendientes}%;"
-							 data-title="Tareas Activas (Pendientes / En Proceso)"
-							 data-sub="${subDesc}"
-							 data-pending="true"></div>
-					`;
+					});
+					legend.innerHTML = legendHtml;
 				}
 			}
 
-			bar.innerHTML = slicesHtml;
-
-			// 5. Leyenda Inferior (asociada por data-username)
-			let legendHtml = '';
-			tecnicos.forEach((tec, idx) => {
-				legendHtml += `
-					<span class="electoral-chip" data-idx="${idx}" data-username="${escapeHtml(tec.username)}" data-color="${tec.color}">
-						<span class="electoral-dot" style="background-color: ${tec.color};"></span>
-						<strong>${escapeHtml(tec.nombreVisible)}:</strong> ${tec.realizadas} (${tec.porcentajeDeRealizadas}%)
-					</span>
-				`;
-			});
-
-			if (data.totalPendientes > 0) {
-				const pend = data.pendientesDetalle;
-				const pendChipLabel = (pend && pend.enProceso > 0)
-					? `${data.totalPendientes} (${pend.sinAsignar} nuevas, ${pend.enProceso} en proceso)`
-					: `${data.totalPendientes}`;
-				legendHtml += `
-					<span class="electoral-chip" data-pending="true" title="Tareas activas del tablero (Nuevas y En proceso)">
-						<span class="electoral-dot" style="background-color: #94a3b8;"></span>
-						<strong>Activas / Pendientes:</strong> ${pendChipLabel}
-					</span>
-				`;
-			}
-
-			legend.innerHTML = legendHtml;
-
-			// 6. Apartado Especial: Telefonista / Mesa de Entrada
+			// 3. Apartado Especial: Telefonista / Mesa de Entrada
 			if (data.telefonista) {
 				const telOp = widget.querySelector('#electoral-telefonia-operator');
 				const telPeriodo = widget.querySelector('#electoral-tel-periodo');
@@ -238,12 +164,10 @@
 
 			vincularInteractividadBarra();
 
-			// Si había un filtro activo (por segmento de anillo, por pendientes o por técnico), mantenerlo sin cerrarlo en el polling
 			if (activeSegmentFilter) {
 				const { ownerKey, ownerName, orbitType, etiqueta, itemObj } = activeSegmentFilter;
 				let updatedItem = null;
 				if (ownerKey === '__PENDING__') {
-					const pend = data.pendientesDetalle;
 					const list = orbitType === 'fuero' ? pend?.fueros : pend?.usuarios;
 					updatedItem = list?.find(it => (it.etiqueta || '').trim().toLowerCase() === etiqueta.toLowerCase());
 				} else {
@@ -265,7 +189,7 @@
 		}
 
 		function vincularInteractividadBarra() {
-			const slices = bar.querySelectorAll('.electoral-bar-slice');
+			const slices = bar ? bar.querySelectorAll('.electoral-bar-slice') : [];
 
 			slices.forEach(slice => {
 				slice.addEventListener('mouseenter', e => {
@@ -290,25 +214,35 @@
 				});
 			});
 
-			// Chips de la leyenda
-			const chips = legend.querySelectorAll('.electoral-chip');
+			// Tarjetas KPI activas (En Proceso / Sin Asignar) clicables
+			const kpiPendingCards = widget.querySelectorAll('.rend-kpi-card[data-pending="true"]');
+			kpiPendingCards.forEach(card => {
+				if (card.dataset.boundClick) return;
+				card.dataset.boundClick = '1';
+				card.addEventListener('click', () => filtrarTableroPendientes());
+			});
+
+			// Tarjetas de técnicos
+			const chips = legend ? legend.querySelectorAll('.electoral-chip') : [];
 			chips.forEach((chip) => {
 				chip.addEventListener('mouseenter', e => {
 					cancelarOcultarTooltip();
 					chip.classList.add('is-active');
-					if (chip.getAttribute('data-pending') === 'true') {
-						const pendingSlice = bar.querySelector('.electoral-bar-slice.is-pending');
-						if (pendingSlice) {
-							pendingSlice.classList.add('is-hovered');
-							mostrarTooltip(pendingSlice, e);
-						}
-					} else {
-						const u = chip.getAttribute('data-username');
-						if (u) {
-							const targetSlice = bar.querySelector(`.electoral-bar-slice[data-username="${CSS.escape(u)}"]`);
-							if (targetSlice) {
-								targetSlice.classList.add('is-hovered');
-								mostrarTooltip(targetSlice, e);
+					if (bar) {
+						if (chip.getAttribute('data-pending') === 'true') {
+							const pendingSlice = bar.querySelector('.electoral-bar-slice.is-pending');
+							if (pendingSlice) {
+								pendingSlice.classList.add('is-hovered');
+								mostrarTooltip(pendingSlice, e);
+							}
+						} else {
+							const u = chip.getAttribute('data-username');
+							if (u) {
+								const targetSlice = bar.querySelector(`.electoral-bar-slice[data-username="${CSS.escape(u)}"]`);
+								if (targetSlice) {
+									targetSlice.classList.add('is-hovered');
+									mostrarTooltip(targetSlice, e);
+								}
 							}
 						}
 					}

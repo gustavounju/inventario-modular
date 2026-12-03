@@ -143,13 +143,13 @@
 			</div>
 		</div>
 
-		<!-- ===== BARRA ELECTORAL DE RENDIMIENTO TÉCNICO (Plegada por defecto - SPEC-004) ===== -->
-		<section class="electoral-tracker-card is-collapsed" id="electoral-tracker-card" aria-label="Rendimiento y distribución de tareas técnicas">
+		<!-- ===== PANEL DE RENDIMIENTO DEL TALLER (SPEC-005 · Plegado por defecto) ===== -->
+		<section class="electoral-tracker-card is-collapsed" id="electoral-tracker-card" aria-label="Resumen operativo y rendimiento técnico">
 			<div class="electoral-header-row">
 				<div class="electoral-title-block">
-					<span class="electoral-title-icon" aria-hidden="true">🗳️</span>
-					<span class="electoral-title-text">Rendimiento Técnico</span>
-					<span class="electoral-subtitle">Distribución de tareas resueltas y backlog en vivo</span>
+					<span class="electoral-title-icon" aria-hidden="true">📊</span>
+					<span class="electoral-title-text">Rendimiento del Taller</span>
+					<span class="electoral-subtitle">Resumen claro de tareas resueltas, en proceso y sin asignar</span>
 				</div>
 				<div class="electoral-range-selector" role="group" aria-label="Rango de fechas para rendimiento">
 					<button type="button" class="electoral-range-btn" th:classappend="${estadisticasRendimiento == null or estadisticasRendimiento.rango == 'HOY' ? 'is-active' : ''}" data-range="HOY" th:attr="aria-pressed=${estadisticasRendimiento == null or estadisticasRendimiento.rango == 'HOY' ? 'true' : 'false'}">Hoy</button>
@@ -159,127 +159,78 @@
 				</div>
 			</div>
 
-			<!-- Marcador Estilo Elecciones (Candidato 1 / Meta / Candidato 2) -->
-			<div class="electoral-scoreboard">
-				<!-- Izquierda: Líder -->
-				<div class="electoral-candidate-left">
-					<th:block th:if="${estadisticasRendimiento != null and estadisticasRendimiento.lider != null}">
-						<span class="electoral-candidate-name">
-							<span class="electoral-dot" th:style="'background-color: ' + ${estadisticasRendimiento.lider.color}"></span>
-							<span th:text="${estadisticasRendimiento.lider.nombreVisible}">Técnico 1</span>
-						</span>
-						<strong class="electoral-candidate-num" th:text="${estadisticasRendimiento.lider.realizadas}">0</strong>
-					</th:block>
-					<th:block th:unless="${estadisticasRendimiento != null and estadisticasRendimiento.lider != null}">
-						<span class="electoral-candidate-name" style="opacity: 0.6;">Sin tareas cerradas</span>
-						<strong class="electoral-candidate-num">0</strong>
-					</th:block>
+			<!-- 4 Indicadores Operativos Claros (sin ambigüedades ni repeticiones) -->
+			<div class="rend-kpi-grid">
+				<div class="rend-kpi-card is-done">
+					<div class="rend-kpi-top">
+						<span class="rend-kpi-label">🟢 Resueltas (período)</span>
+					</div>
+					<strong class="rend-kpi-value" id="rend-kpi-resueltas"
+						th:text="${estadisticasRendimiento != null ? estadisticasRendimiento.totalRealizadas : 0}">0</strong>
+					<span class="rend-kpi-sub">Cerradas en el rango elegido</span>
 				</div>
 
-				<!-- Centro: Meta / Total Realizadas -->
-				<div class="electoral-target-marker">
-					<div class="electoral-target-num" th:text="${estadisticasRendimiento != null ? estadisticasRendimiento.totalRealizadas : 0}">0</div>
-					<div class="electoral-target-arrow">▼</div>
+				<div class="rend-kpi-card is-progress electoral-chip" data-pending="true" title="Clic para filtrar tareas activas en el tablero">
+					<div class="rend-kpi-top">
+						<span class="rend-kpi-label">🔵 En Proceso</span>
+					</div>
+					<strong class="rend-kpi-value" id="rend-kpi-en-proceso"
+						th:text="${estadisticasRendimiento != null and estadisticasRendimiento.pendientesDetalle != null ? estadisticasRendimiento.pendientesDetalle.enProceso : 0}">0</strong>
+					<span class="rend-kpi-sub">Asignadas a un técnico</span>
 				</div>
 
-				<!-- Derecha: Segundo o equipo -->
-				<div class="electoral-candidate-right">
-					<th:block th:if="${estadisticasRendimiento != null and estadisticasRendimiento.segundo != null}">
-						<strong class="electoral-candidate-num" th:text="${estadisticasRendimiento.segundo.realizadas}">0</strong>
-						<span class="electoral-candidate-name">
-							<span th:text="${estadisticasRendimiento.segundo.nombreVisible}">Técnico 2</span>
-							<span class="electoral-dot" th:style="'background-color: ' + ${estadisticasRendimiento.segundo.color}"></span>
-						</span>
-					</th:block>
-					<th:block th:if="${estadisticasRendimiento != null and estadisticasRendimiento.segundo == null and estadisticasRendimiento.tecnicos != null and #lists.size(estadisticasRendimiento.tecnicos) == 1}">
-						<strong class="electoral-candidate-num">100%</strong>
-						<span class="electoral-candidate-name" style="font-size: 0.95rem; opacity: 0.85;">Total realizadas</span>
-					</th:block>
-					<th:block th:if="${estadisticasRendimiento == null or estadisticasRendimiento.tecnicos == null or (#lists.isEmpty(estadisticasRendimiento.tecnicos) and estadisticasRendimiento.segundo == null)}">
-						<strong class="electoral-candidate-num">0</strong>
-						<span class="electoral-candidate-name" style="opacity: 0.6;">Equipo técnico</span>
-					</th:block>
+				<div class="rend-kpi-card is-new electoral-chip" data-pending="true" title="Clic para filtrar tareas activas en el tablero">
+					<div class="rend-kpi-top">
+						<span class="rend-kpi-label">🟠 Sin Asignar</span>
+					</div>
+					<strong class="rend-kpi-value" id="rend-kpi-sin-asignar"
+						th:text="${estadisticasRendimiento != null and estadisticasRendimiento.pendientesDetalle != null ? estadisticasRendimiento.pendientesDetalle.sinAsignar : (estadisticasRendimiento != null ? estadisticasRendimiento.totalPendientes : 0)}">0</strong>
+					<span class="rend-kpi-sub">Nuevas esperando técnico</span>
+				</div>
+
+				<div class="rend-kpi-card is-tel" id="electoral-telefonia-bar"
+					th:title="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? 'Operador(a): ' + estadisticasRendimiento.telefonista.operadorNombre : 'Tareas creadas por Mesa de Entrada'}">
+					<div class="rend-kpi-top">
+						<span class="rend-kpi-label">🎧 Mesa de Entrada</span>
+					</div>
+					<div class="rend-tel-row">
+						<strong class="rend-tel-name" id="electoral-telefonia-operator"
+							th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.operadorNombre : 'Telefonista'}">Telefonista</strong>
+					</div>
+					<div class="rend-tel-stats">
+						<span>Período: <strong id="electoral-tel-periodo" th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.ingresadasPeriodo : 0}">0</strong></span>
+						<span>· Hoy: <strong id="electoral-tel-hoy" th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.ingresadasHoy : 0}">0</strong></span>
+						<span>· Hist.: <strong id="electoral-tel-total" th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.ingresadasTotal : 0}">0</strong></span>
+					</div>
 				</div>
 			</div>
 
-			<!-- Barra Segmentada -->
-			<div class="electoral-bar-wrapper">
-				<div class="electoral-bar">
-					<th:block th:if="${estadisticasRendimiento != null and estadisticasRendimiento.totalTareas > 0}">
-						<div th:each="tec : ${estadisticasRendimiento.tecnicos}"
-							 th:if="${tec.porcentajeDelTotal > 0}"
-							 class="electoral-bar-slice"
-							 th:style="'width: ' + ${tec.porcentajeDelTotal} + '%; background-color: ' + ${tec.color} + ';'"
-							 th:attr="data-title=${tec.nombreVisible}, data-sub=${tec.realizadas} + ' tareas realizadas (' + ${tec.porcentajeDelTotal} + '% del total)', data-username=${tec.username}, data-color=${tec.color}"></div>
-						<div th:if="${estadisticasRendimiento.porcentajePendientes > 0}"
-							 class="electoral-bar-slice is-pending"
-							 th:style="'width: ' + ${estadisticasRendimiento.porcentajePendientes} + '%;'"
-							 data-pending="true"
-							 th:attr="data-title='Tareas Activas (Pendientes / En Proceso)', data-sub=${estadisticasRendimiento.pendientesDetalle != null and estadisticasRendimiento.pendientesDetalle.enProceso > 0 ? (estadisticasRendimiento.totalPendientes + ' tareas activas (' + estadisticasRendimiento.pendientesDetalle.sinAsignar + ' nuevas + ' + estadisticasRendimiento.pendientesDetalle.enProceso + ' en proceso)') : (estadisticasRendimiento.totalPendientes + ' tareas pendientes (' + estadisticasRendimiento.porcentajePendientes + '% del total)')}"></div>
+			<!-- Desglose limpio por Técnico -->
+			<div class="rend-tech-block">
+				<div class="rend-tech-header">
+					<span class="rend-tech-title">👨‍💻 Resueltas por técnico</span>
+					<span class="rend-tech-hint">Haga clic en un técnico para filtrar sus tareas</span>
+				</div>
+				<div class="electoral-legend rend-tech-list">
+					<th:block th:if="${estadisticasRendimiento != null and !#lists.isEmpty(estadisticasRendimiento.tecnicos)}">
+						<button type="button" th:each="tec, stat : ${estadisticasRendimiento.tecnicos}"
+							class="electoral-chip rend-tech-card"
+							th:attr="data-idx=${stat.index}, data-username=${tec.username}, data-color=${tec.color}">
+							<span class="rend-tech-card-top">
+								<span class="rend-tech-name">
+									<span class="electoral-dot" th:style="'background-color: ' + ${tec.color}"></span>
+									<strong th:text="${tec.nombreVisible}">Técnico</strong>
+								</span>
+								<span class="rend-tech-count" th:text="${tec.realizadas} + ' (' + ${tec.porcentajeDeRealizadas} + '%)'">0 (0%)</span>
+							</span>
+							<span class="rend-tech-bar">
+								<span class="rend-tech-bar-fill" th:style="'width:' + ${tec.porcentajeDeRealizadas} + '%; background-color:' + ${tec.color} + ';'"></span>
+							</span>
+						</button>
 					</th:block>
-					<th:block th:unless="${estadisticasRendimiento != null and estadisticasRendimiento.totalTareas > 0}">
-						<div class="electoral-bar-slice is-pending"
-							 style="width: 100%;"
-							 data-title="Sin tareas registradas"
-							 data-sub="0 tareas en este período"></div>
-					</th:block>
-				</div>
-
-				<!-- Tooltip interactivo flotante -->
-				<div class="electoral-tooltip" role="tooltip" aria-hidden="true">
-					<span class="electoral-tooltip-title">Técnico</span>
-					<span class="electoral-tooltip-sub">Detalle</span>
-				</div>
-			</div>
-
-			<!-- Subtítulo central: X por asignar / pendientes -->
-			<div class="electoral-sub-center" th:text="${estadisticasRendimiento != null ? (estadisticasRendimiento.pendientesDetalle != null and estadisticasRendimiento.pendientesDetalle.enProceso > 0 ? (estadisticasRendimiento.totalPendientes + ' activas (' + estadisticasRendimiento.pendientesDetalle.sinAsignar + ' nuevas + ' + estadisticasRendimiento.pendientesDetalle.enProceso + ' en proceso)') : (estadisticasRendimiento.totalPendientes + ' por asignar / pendientes')) : '0 por asignar'}">0 por asignar / pendientes</div>
-
-			<!-- Leyenda con chips -->
-			<div class="electoral-legend">
-				<th:block th:if="${estadisticasRendimiento != null}">
-					<span th:each="tec, stat : ${estadisticasRendimiento.tecnicos}" class="electoral-chip" th:attr="data-idx=${stat.index}, data-username=${tec.username}">
-						<span class="electoral-dot" th:style="'background-color: ' + ${tec.color}"></span>
-						<strong th:text="${tec.nombreVisible} + ':'">Técnico:</strong>
-						<span th:text="${tec.realizadas} + ' (' + ${tec.porcentajeDeRealizadas} + '%)'">0 (0%)</span>
-					</span>
-					<span th:if="${estadisticasRendimiento.totalPendientes > 0}" class="electoral-chip" data-pending="true" title="Tareas activas (Nuevas y En proceso)">
-						<span class="electoral-dot" style="background-color: #94a3b8;"></span>
-						<strong>Activas:</strong>
-						<span th:text="${estadisticasRendimiento.pendientesDetalle != null and estadisticasRendimiento.pendientesDetalle.enProceso > 0 ? (estadisticasRendimiento.totalPendientes + ' (' + estadisticasRendimiento.pendientesDetalle.sinAsignar + ' nuevas, ' + estadisticasRendimiento.pendientesDetalle.enProceso + ' en proceso)') : estadisticasRendimiento.totalPendientes}">0</span>
-					</span>
-				</th:block>
-			</div>
-
-			<!-- Apartado Especial: Telefonía y Mesa de Entrada -->
-			<div class="electoral-telefonia-bar" id="electoral-telefonia-bar"
-				th:title="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? 'Operador(a): ' + estadisticasRendimiento.telefonista.operadorNombre : 'Tareas creadas por Mesa de Entrada'}">
-				<div class="electoral-telefonia-info">
-					<span class="electoral-telefonia-icon" aria-hidden="true">🎧</span>
-					<div class="electoral-telefonia-text">
-						<span class="electoral-telefonia-title">Mesa de Entrada / Telefonista</span>
-						<span class="electoral-telefonia-operator" id="electoral-telefonia-operator"
-							th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.operadorNombre : 'Marta López (Telefonista)'}">Marta López</span>
-					</div>
-				</div>
-				<div class="electoral-telefonia-metrics">
-					<div class="electoral-telefonia-stat">
-						<span class="electoral-telefonia-stat-label">Ingresadas en período:</span>
-						<strong class="electoral-telefonia-stat-val" id="electoral-tel-periodo"
-							th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.ingresadasPeriodo : 0}">0</strong>
-					</div>
-					<div class="electoral-telefonia-divider" aria-hidden="true">•</div>
-					<div class="electoral-telefonia-stat">
-						<span class="electoral-telefonia-stat-label">Hoy:</span>
-						<strong class="electoral-telefonia-stat-val" id="electoral-tel-hoy"
-							th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.ingresadasHoy : 0}">0</strong>
-					</div>
-					<div class="electoral-telefonia-divider" aria-hidden="true">•</div>
-					<div class="electoral-telefonia-stat">
-						<span class="electoral-telefonia-stat-label">Histórico:</span>
-						<strong class="electoral-telefonia-stat-val" id="electoral-tel-total"
-							th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.ingresadasTotal : 0}">0</strong>
-					</div>
+					<p class="rend-tech-empty" th:if="${estadisticasRendimiento == null or #lists.isEmpty(estadisticasRendimiento.tecnicos)}">
+						Todavía no se cerraron tareas en este período. Seleccione <strong>Esta Semana</strong>, <strong>Este Mes</strong> o <strong>Histórico</strong> para ver el desempeño por técnico.
+					</p>
 				</div>
 			</div>
 		</section>
