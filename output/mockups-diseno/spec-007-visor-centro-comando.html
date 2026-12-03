@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vista Previa SPEC-007 · Visor Centro de Comando (Institucional)</title>
+  <style>
+    :root {
+      --bg-canvas: #dceef7;
+      --bg-surface: #ffffff;
+      --bg-soft: #f5fafd;
+      --bg-hover: #eaf5fa;
+      --accent: #006f99;
+      --accent-hover: #005777;
+      --accent-deep: #014760;
+      --danger: #c5142d;
+      --text-main: #102b3a;
+      --text-sec: #365666;
+      --text-muted: #5b7482;
+      --line: rgba(1, 71, 96, 0.12);
+      --line-soft: rgba(1, 71, 96, 0.07);
+      --shadow: 0 1px 3px rgba(1, 71, 96, 0.05), 0 8px 24px rgba(1, 71, 96, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 1. CABECERA INSTITUCIONAL COMPACTA (54px) */
+    .top-header {
+      height: 54px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      background: linear-gradient(90deg, #005a7d 0%, #006f99 60%, #007ca8 100%);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(1, 71, 96, 0.2);
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: Georgia, "Palatino Linotype", serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 20px;
+    }
+    .brand span {
+      font-size: 12px;
+      color: rgba(255,255,255,0.78);
+    }
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-nav a {
+      color: rgba(255,255,255,0.9);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .top-nav a.is-active, .top-nav a:hover {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+    }
+
+    /* 2. BARRA DE COMANDO OPERATIVA (50px) */
+    .cmd-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 22px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .cmd-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(22, 163, 74, 0.12);
+      color: #15803d;
+      border: 1px solid rgba(22, 163, 74, 0.28);
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+    }
+    .apk-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sec);
+    }
+    .apk-avatar {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      font-size: 10px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .search-box {
+      width: 280px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(1, 71, 96, 0.2);
+      background: var(--bg-soft);
+      font: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+    .search-box:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(0, 111, 153, 0.14);
+    }
+    .cmd-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      transition: all 0.14s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); background: var(--bg-hover); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+
+    /* 3. WORKSPACE MAESTRO-DETALLE (SIN COLUMNAS VACÍAS) */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(360px, 1fr);
+      gap: 16px;
+      padding: 16px 22px 20px;
+    }
+
+    /* PANEL IZQUIERDO: BANDEJA OPERATIVA */
+    .inbox-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .status-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .stab {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sec);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+    .stab:hover { background: rgba(0, 111, 153, 0.08); color: var(--accent-deep); }
+    .stab.is-active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0, 111, 153, 0.25);
+    }
+    .stab-count {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(1, 71, 96, 0.1);
+    }
+    .stab.is-active .stab-count { background: rgba(255,255,255,0.22); color: #fff; }
+
+    .task-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 0;
+    }
+
+    .task-row {
+      display: grid;
+      grid-template-columns: 5px 56px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px 12px 12px;
+      border-bottom: 1px solid var(--line-soft);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .task-row:hover { background: var(--bg-hover); }
+    .task-row.is-selected {
+      background: rgba(0, 111, 153, 0.09);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .prio-bar {
+      width: 4px; height: 36px; border-radius: 4px;
+    }
+    .prio-alta { background: #dc2626; }
+    .prio-media { background: #006f99; }
+    .prio-baja { background: #94a3b8; }
+
+    .task-id {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      background: rgba(0, 111, 153, 0.08);
+      padding: 3px 7px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .task-main-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .task-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line-soft);
+      padding: 1px 7px;
+      border-radius: 6px;
+      color: var(--text-sec);
+      font-weight: 600;
+    }
+
+    .task-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .state-nueva { background: rgba(217, 119, 6, 0.14); color: #b45309; }
+    .state-proceso { background: rgba(0, 111, 153, 0.12); color: #006f99; }
+    .state-terminada { background: rgba(22, 163, 74, 0.13); color: #15803d; }
+
+    .tech-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-sec);
+    }
+
+    /* PANEL DERECHO: INSPECTOR DE TAREA EN VIVO */
+    .inspector-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .insp-header {
+      padding: 16px 18px 14px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--line);
+    }
+    .insp-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .insp-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+    .insp-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line-soft);
+      background: #fff;
+    }
+    .btn-ok {
+      background: #15803d; border-color: #15803d; color: #fff;
+    }
+    .btn-ok:hover { background: #166534; color: #fff; }
+    .btn-danger {
+      background: #fff5f6; border-color: rgba(197, 20, 45, 0.3); color: var(--danger);
+    }
+    .btn-danger:hover { background: #fee2e2; color: var(--danger); border-color: var(--danger); }
+
+    .insp-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+    }
+    .info-item label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .info-item span {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .desc-box {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-sec);
+      background: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+
+    .comments-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+    }
+    .comment-bubble {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line-soft);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .comment-bubble strong { color: var(--accent-deep); font-size: 12px; }
+    .comment-bubble small { color: var(--text-muted); margin-left: 6px; font-size: 11px; }
+    .comment-bubble p { margin: 4px 0 0; color: var(--text-main); }
+
+    .reply-box {
+      display: flex;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
+      background: var(--bg-soft);
+    }
+    .reply-box input {
+      flex: 1;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(1, 71, 96, 0.22);
+      font: inherit;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABECERA INSTITUCIONAL -->
+  <header class="top-header">
+    <div class="brand">
+      <h1>Poder Judicial de la Provincia de Jujuy</h1>
+      <span>Centro de Comando · Taller Informática</span>
+    </div>
+    <nav class="top-nav">
+      <a href="#" class="is-active">Tareas</a>
+      <a href="#">Panel general</a>
+      <a href="#">Plano de IPs</a>
+      <a href="#">Vista móvil</a>
+      <a href="#">Salir</a>
+    </nav>
+  </header>
+
+  <!-- BARRA DE COMANDO ÚNICA -->
+  <div class="cmd-bar">
+    <div class="cmd-left">
+      <span class="live-badge"><span class="live-dot"></span> En vivo</span>
+      <div class="apk-strip" title="Técnicos conectados en la APK">
+        <span>📱 APK:</span>
+        <span class="apk-avatar">GM</span>
+        <span class="apk-avatar" style="background:#0d9488;">FM</span>
+        <span class="apk-avatar" style="background:#4f46e5;">DQ</span>
+      </div>
+      <input id="q" class="search-box" type="search" placeholder="🔎 Filtrar por #ID, solicitante, fuero, PC o título..." oninput="renderList()">
+    </div>
+    <div class="cmd-right">
+      <button class="btn">📞 Llamadas</button>
+      <button class="btn">📊 Rendimiento</button>
+      <button class="btn">⚙️ Herramientas ▾</button>
+      <button class="btn btn-primary">＋ Nueva Tarea</button>
+    </div>
+  </div>
+
+  <!-- WORKSPACE MAESTRO-DETALLE -->
+  <main class="workspace">
+    <!-- IZQUIERDA: BANDEJA OPERATIVA -->
+    <section class="inbox-panel">
+      <div class="status-tabs" id="tabs">
+        <button class="stab is-active" onclick="setTab('ACTIVAS', this)">⚡ Activas <span class="stab-count">4</span></button>
+        <button class="stab" onclick="setTab('NUEVA', this)">🟠 Nuevas <span class="stab-count">1</span></button>
+        <button class="stab" onclick="setTab('PROCESO', this)">🔵 En Proceso <span class="stab-count">3</span></button>
+        <button class="stab" onclick="setTab('TERMINADA', this)">🟢 Terminadas Hoy <span class="stab-count">2</span></button>
+      </div>
+      <div class="task-list" id="task-list"></div>
+    </section>
+
+    <!-- DERECHA: INSPECTOR EN VIVO -->
+    <aside class="inspector-panel" id="inspector"></aside>
+  </main>
+
+  <script>
+    const TASKS = [
+      {
+        id: 889, estado: 'NUEVA', prio: 'ALTA', tipo: 'Incidente',
+        titulo: 'Impresora Ricoh no responde en red desde Vocalía 7',
+        solicitante: 'José Zambrano', fuero: 'Tribunal de Familia · Vocalía 7',
+        pc: 'TFSIIIV7000018 (10.15.1.78)', tecnico: 'Sin asignar', hace: 'Hace 6 min',
+        desc: 'Al enviar oficios a imprimir quedan en cola sin salir. Ya reiniciaron la impresora y sigue sin responder el ping desde la PC del secretario.',
+        comentarios: [
+          { autor: 'Rita Elizabeth Soria (Mesa de Entrada)', hora: '10:26', texto: 'Llamaron con urgencia porque tienen audiencias a las 11:00.' }
+        ]
+      },
+      {
+        id: 888, estado: 'PROCESO', prio: 'ALTA', tipo: 'Soporte',
+        titulo: 'Configurar escáner NAPS2 y carpetas OCR en puesto nuevo',
+        solicitante: 'Dra. Yanina Torres', fuero: 'Juzgado Civil y Comercial',
+        pc: 'JCCSP-014 (10.15.2.44)', tecnico: 'Hector Farid Murad', hace: 'Hace 22 min',
+        desc: 'Instalar perfil de 300 DPI escala de grises y ejecutar script de acceso directo a carpeta privada OCR del servidor Ubuntu.',
+        comentarios: [
+          { autor: 'Hector Farid Murad', hora: '10:15', texto: 'Usuario creado con alta-ocr en el servidor. Probando escaneo de 10 fojas.' }
+        ]
+      },
+      {
+        id: 887, estado: 'PROCESO', prio: 'MEDIA', tipo: 'Alistamiento',
+        titulo: 'Armado de PC en Taller: ARMADO-A4F2 (SSD 480GB + 8GB RAM)',
+        solicitante: 'Taller Informática', fuero: 'Sistemas · Sede Principal',
+        pc: 'ARMADO-A4F2', tecnico: 'Daniel Quiros', hace: 'Hace 1 h',
+        desc: 'Montaje completo de gabinete con Windows 11 Pro, unión al dominio podjudsp.local y ejecución de script de inventario.',
+        comentarios: [
+          { autor: 'Daniel Quiros', hora: '09:40', texto: 'Windows 11 instalado, corriendo actualizaciones y Office.' }
+        ]
+      },
+      {
+        id: 886, estado: 'PROCESO', prio: 'BAJA', tipo: 'Mantenimiento',
+        titulo: 'Cambio de teclado y limpieza de gabinete por recalentamiento',
+        solicitante: 'María Gómez', fuero: 'Oficina de Gestión Laboral',
+        pc: 'OGLAB-005 (10.15.3.21)', tecnico: 'Gustavo Murad', hace: 'Hace 2 h',
+        desc: 'Teclado con teclas trabadas y cooler ruidoso. Se retiró teclado nuevo del Stock del Taller.',
+        comentarios: []
+      },
+      {
+        id: 885, estado: 'TERMINADA', prio: 'MEDIA', tipo: 'Incidente',
+        titulo: 'Restaurar acceso a carpeta compartida Z: del dominio',
+        solicitante: 'Carlos Pérez', fuero: 'Cámara Civil',
+        pc: 'CAMCIV-003 (10.15.1.92)', tecnico: 'Gonzalo Mengual', hace: 'Hoy 09:05',
+        desc: 'Credencial de red vencida tras cambio de contraseña de Active Directory. Se actualizó credencial y verificó acceso.',
+        comentarios: [
+          { autor: 'Gonzalo Mengual', hora: '09:18', texto: 'Resuelto y probado con el usuario.' }
+        ]
+      },
+      {
+        id: 884, estado: 'TERMINADA', prio: 'ALTA', tipo: 'Telefonia',
+        titulo: 'Interno 214 sin tono en Secretaría Penal',
+        solicitante: 'Secretaría Penal', fuero: 'Oficina de Gestión Penal',
+        pc: 'Teléfono IP Grandstream', tecnico: 'Hector Farid Murad', hace: 'Hoy 08:30',
+        desc: 'Patchcord flojo en el rack de planta baja. Se reemplazó ficha RJ45 y se verificó tono entrante/saliente.',
+        comentarios: []
+      }
+    ];
+
+    let activeTab = 'ACTIVAS';
+    let selectedId = 889;
+
+    function setTab(tab, btn) {
+      activeTab = tab;
+      document.querySelectorAll('.stab').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      renderList();
+    }
+
+    function filteredTasks() {
+      const q = (document.getElementById('q').value || '').trim().toLowerCase();
+      return TASKS.filter(t => {
+        if (activeTab === 'ACTIVAS' && t.estado === 'TERMINADA') return false;
+        if (activeTab !== 'ACTIVAS' && t.estado !== activeTab) return false;
+        if (q) {
+          const h = `${t.id} ${t.titulo} ${t.solicitante} ${t.fuero} ${t.pc} ${t.tecnico}`.toLowerCase();
+          if (!h.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function statePillHtml(e) {
+      if (e === 'NUEVA') return '<span class="state-pill state-nueva">● Nueva</span>';
+      if (e === 'PROCESO') return '<span class="state-pill state-proceso">● En Proceso</span>';
+      return '<span class="state-pill state-terminada">✓ Terminada</span>';
+    }
+
+    function renderList() {
+      const list = filteredTasks();
+      const el = document.getElementById('task-list');
+      if (!list.find(t => t.id === selectedId) && list.length > 0) {
+        selectedId = list[0].id;
+      }
+      el.innerHTML = list.map(t => `
+        <div class="task-row ${t.id === selectedId ? 'is-selected' : ''}" onclick="selectTask(${t.id})">
+          <div class="prio-bar prio-${t.prio.toLowerCase()}"></div>
+          <div class="task-id">#${t.id}</div>
+          <div style="min-width:0;">
+            <div class="task-main-title">${t.titulo}</div>
+            <div class="task-meta-line">
+              <span class="meta-chip">🏛️ ${t.fuero}</span>
+              <span>👤 ${t.solicitante}</span>
+              <span>💻 ${t.pc}</span>
+            </div>
+          </div>
+          <div class="task-right">
+            ${statePillHtml(t.estado)}
+            <span class="tech-pill">👨‍💻 ${t.tecnico} · ${t.hace}</span>
+          </div>
+        </div>
+      `).join('');
+      renderInspector();
+    }
+
+    function selectTask(id) {
+      selectedId = id;
+      renderList();
+    }
+
+    function renderInspector() {
+      const t = TASKS.find(x => x.id === selectedId) || TASKS[0];
+      const el = document.getElementById('inspector');
+      el.innerHTML = `
+        <div class="insp-header">
+          <div class="insp-top-meta">
+            <span class="task-id">#${t.id} · ${t.tipo}</span>
+            ${statePillHtml(t.estado)}
+          </div>
+          <h2 class="insp-title">${t.titulo}</h2>
+        </div>
+
+        <div class="insp-actions">
+          ${t.estado === 'NUEVA' ? '<button class="btn btn-primary">▶ Tomar tarea</button>' : ''}
+          ${t.estado !== 'TERMINADA' ? '<button class="btn btn-ok">✓ Finalizar tarea</button>' : ''}
+          <button class="btn">👤 Reasignar</button>
+          <button class="btn">✏️ Editar</button>
+          ${t.estado !== 'TERMINADA' ? '<button class="btn btn-danger">✕ Cancelar</button>' : ''}
+        </div>
+
+        <div class="insp-body">
+          <div class="info-grid">
+            <div class="info-item"><label>Solicitante</label><span>👤 ${t.solicitante}</span></div>
+            <div class="info-item"><label>Técnico Asignado</label><span>👨‍💻 ${t.tecnico}</span></div>
+            <div class="info-item"><label>Fuero / Dependencia</label><span>🏛️ ${t.fuero}</span></div>
+            <div class="info-item"><label>Equipo / Activo</label><span>💻 ${t.pc}</span></div>
+          </div>
+
+          <div>
+            <h4 class="comments-title">Descripción del problema</h4>
+            <div class="desc-box">${t.desc}</div>
+          </div>
+
+          <div>
+            <h4 class="comments-title">Seguimiento y Comentarios (${t.comentarios.length})</h4>
+            ${t.comentarios.length === 0
+              ? '<div style="font-size:12.5px; color:var(--text-muted); font-style:italic;">Todavía no hay comentarios técnicos registrados.</div>'
+              : t.comentarios.map(c => `
+                  <div class="comment-bubble">
+                    <strong>${c.autor}</strong><small>${c.hora}</small>
+                    <p>${c.texto}</p>
+                  </div>
+                `).join('')}
+          </div>
+        </div>
+
+        <div class="reply-box">
+          <input type="text" placeholder="Escribir nota técnica rápida...">
+          <button class="btn btn-primary">Enviar</button>
+        </div>
+      `;
+    }
+
+    renderList();
+  </script>
+</body>
+</html>

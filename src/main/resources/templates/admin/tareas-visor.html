@@ -33,6 +33,7 @@
 	<script defer th:src="@{/js/visor-live.js}"></script>
 	<script defer th:src="@{/js/visor-dnd.js}"></script>
 	<script defer th:src="@{/js/electoral-bar.js}"></script>
+	<script defer th:src="@{/js/visor-cmd.js}"></script>
 </head>
 <body th:attr="data-base=@{/}, data-is-admin=${puedeEditarTareas}">
 	<header class="judicial-global-header">
@@ -120,6 +121,8 @@
 				<button type="button" class="kbtn kbtn--secondary" onclick="abrirHistorialLlamadas()" title="Ver llamadas recientes de la central">📞 Llamadas</button>
 
 				<button type="button" id="btn-toggle-rendimiento" class="kbtn kbtn--secondary" onclick="toggleRendimientoVisor()" title="Mostrar u ocultar el panel de Rendimiento Técnico">📊 Rendimiento</button>
+
+				<button type="button" id="btn-toggle-visor-mode" class="kbtn kbtn--secondary" title="Cambiar temporalmente al tablero clásico de 4 columnas">📋 Vista Kanban</button>
 
 				<!-- Menú desplegable compacto de Herramientas -->
 				<details class="visor-tools-dd" id="dd-visor-tools" th:if="${puedeEditarTareas or esAdministrador}">
@@ -235,8 +238,48 @@
 			</div>
 		</section>
 
-		<!-- ===== TABLERO KANBAN ===== -->
-		<div class="kanban-board" id="kanban-board">
+		<!-- ===== SPEC-007: CENTRO DE COMANDO (BANDEJA OPERATIVA + PANEL INSPECTOR) ===== -->
+		<section class="cmd-workspace" id="cmd-workspace" aria-label="Centro de Comando de Tareas">
+			<!-- Panel Izquierdo: Bandeja Operativa Unificada -->
+			<div class="cmd-inbox-panel">
+				<div class="cmd-inbox-toolbar">
+					<div class="cmd-status-tabs" id="cmd-status-tabs" role="tablist" aria-label="Estados de tareas">
+						<button type="button" class="cmd-stab is-active" data-tab="ACTIVAS" role="tab">
+							<span>⚡ Activas</span>
+							<span class="cmd-stab-count" id="cmd-cnt-ACTIVAS">0</span>
+						</button>
+						<button type="button" class="cmd-stab" data-tab="PENDIENTE" role="tab">
+							<span>🟠 Nuevas</span>
+							<span class="cmd-stab-count" id="cmd-cnt-PENDIENTE">0</span>
+						</button>
+						<button type="button" class="cmd-stab" data-tab="EN_PROCESO" role="tab">
+							<span>🔵 En Proceso</span>
+							<span class="cmd-stab-count" id="cmd-cnt-EN_PROCESO">0</span>
+						</button>
+						<button type="button" class="cmd-stab" data-tab="CERRADA" role="tab">
+							<span>🟢 Terminadas</span>
+							<span class="cmd-stab-count" id="cmd-cnt-CERRADA">0</span>
+						</button>
+						<button type="button" class="cmd-stab" data-tab="CANCELADA" role="tab">
+							<span>⚫ Canceladas</span>
+							<span class="cmd-stab-count" id="cmd-cnt-CANCELADA">0</span>
+						</button>
+					</div>
+					<div class="cmd-search-wrap">
+						<input id="cmd-quick-search" class="cmd-search-input" type="search"
+						       placeholder="🔎 Filtrar por #ID, solicitante, fuero, PC o título…"
+						       autocomplete="off" aria-label="Buscar tareas en la bandeja">
+					</div>
+				</div>
+				<div class="cmd-task-list" id="cmd-task-list" role="region" aria-label="Listado de tareas"></div>
+			</div>
+
+			<!-- Panel Derecho: Inspector de Tarea en Vivo -->
+			<aside class="cmd-inspector-panel" id="cmd-inspector" aria-label="Detalle e Inspector de Tarea"></aside>
+		</section>
+
+		<!-- ===== TABLERO KANBAN (fuente viva de datos / vista alternativa) ===== -->
+		<div class="kanban-board is-hidden-by-cmd" id="kanban-board">
 
 			<!-- Columna: NUEVAS (PENDIENTE sin responsable) -->
 			<section class="kanban-col kanban-col--new" aria-labelledby="col-new-title" data-status="PENDIENTE">

@@ -17,3 +17,4 @@ Toda nueva funcionalidad, mejora visual o refactor relevante debe contar con su 
 | **SPEC-004** | Compactación de Cabecera del Visor de Tareas (`/admin/tareas/visor`) | `tareas` | `IMPLEMENTADO` | 2026-12-03 | [SPEC-004-compactacion-visor-tareas.md](SPEC-004-compactacion-visor-tareas.md) |
 | **SPEC-005** | Rediseño Claro del Panel de Rendimiento Técnico (`/admin/tareas/visor`) | `tareas` | `IMPLEMENTADO` | 2026-12-03 | [SPEC-005-rendimiento-tecnico-claro.md](SPEC-005-rendimiento-tecnico-claro.md) |
 | **SPEC-006** | Unificación Canónica de Técnicos en Rendimiento del Taller | `tareas` | `IMPLEMENTADO` | 2026-12-03 | [SPEC-006-unificacion-tecnicos-rendimiento.md](SPEC-006-unificacion-tecnicos-rendimiento.md) |
+| **SPEC-007** | Nuevo Estilo "Centro de Comando" (Bandeja + Inspector) para Visor de Tareas | `tareas` | `IMPLEMENTADO` | 2026-12-03 | [SPEC-007-visor-centro-comando.md](SPEC-007-visor-centro-comando.md) |
