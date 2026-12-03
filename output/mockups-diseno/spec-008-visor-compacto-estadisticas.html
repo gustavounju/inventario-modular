@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Previsualización Compacta · Pendientes de Hoy + Consulta por Usuario</title>
+  <style>
+    :root {
+      --bg-canvas: #dceef7;
+      --bg-surface: #ffffff;
+      --bg-soft: #f5fafd;
+      --bg-hover: #eaf5fa;
+      --accent: #006f99;
+      --accent-hover: #005777;
+      --accent-deep: #014760;
+      --danger: #c5142d;
+      --ok: #15803d;
+      --warn: #b45309;
+      --text-main: #102b3a;
+      --text-sec: #365666;
+      --text-muted: #5b7482;
+      --line: rgba(1, 71, 96, 0.13);
+      --line-soft: rgba(1, 71, 96, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-size: 12.5px;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    /* Cabecera institucional compacta (46px) */
+    .top-header {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      background: linear-gradient(90deg, #005a7d 0%, #006f99 60%, #007ca8 100%);
+      color: #fff;
+      box-shadow: 0 1px 6px rgba(1, 71, 96, 0.2);
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 {
+      margin: 0;
+      font-family: Georgia, "Palatino Linotype", serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 17px;
+    }
+    .brand span { font-size: 11px; color: rgba(255,255,255,0.8); }
+    .top-nav { display: flex; gap: 4px; }
+    .top-nav a {
+      color: rgba(255,255,255,0.92);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .top-nav a.is-active, .top-nav a:hover { background: rgba(255,255,255,0.18); color: #fff; }
+
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 18px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 1. TIRA DE ESTADO DE HOY + CONSULTA POR USUARIO (compacta) */
+    .control-strip {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    .today-kpis {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .kpi-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--bg-soft);
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sec);
+      cursor: pointer;
+    }
+    .kpi-chip:hover { border-color: var(--accent); background: var(--bg-hover); }
+    .kpi-chip.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .kpi-chip .n {
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(1, 71, 96, 0.1);
+      color: var(--accent-deep);
+    }
+    .kpi-chip.is-active .n { background: rgba(255,255,255,0.22); color: #fff; }
+    .kpi-chip--urgent { border-color: rgba(217, 119, 6, 0.35); background: #fffbeb; color: #92400e; }
+    .kpi-chip--urgent .n { background: rgba(217, 119, 6, 0.18); color: #92400e; }
+
+    .user-query-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .u-select, .u-search {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(1, 71, 96, 0.22);
+      background: var(--bg-soft);
+      font: inherit;
+      font-size: 12px;
+      color: var(--text-main);
+    }
+    .u-select { min-width: 210px; font-weight: 600; }
+    .u-search { width: 220px; }
+    .u-select:focus, .u-search:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    /* 2. PANEL DE ESTADÍSTICAS DEL USUARIO / TÉCNICO CONSULTADO */
+    .user-stats-card {
+      display: none;
+      background: #f0f9ff;
+      border: 1px solid rgba(0, 111, 153, 0.28);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .user-stats-card.is-visible { display: flex; }
+    .us-left { display: flex; align-items: center; gap: 10px; }
+    .us-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      font-size: 11px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .us-name { font-size: 13px; font-weight: 800; color: var(--accent-deep); }
+    .us-role { font-size: 11px; color: var(--text-muted); }
+    .us-metrics {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .us-metric {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      border-radius: 7px;
+    }
+    .us-metric strong { font-size: 13.5px; color: var(--accent-deep); }
+    .us-metric span { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+    /* 3. TABLAS COMPACTAS POR BLOQUE */
+    .section-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-deep);
+    }
+    .section-head--pending { border-left: 4px solid #d97706; }
+    .section-head--done    { border-left: 4px solid #16a34a; cursor: pointer; }
+    .section-head small { font-weight: 500; color: var(--text-muted); margin-left: 6px; }
+
+    table.compact-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.compact-table thead th {
+      text-align: left;
+      padding: 6px 10px;
+      background: #f9fcfe;
+      border-bottom: 1px solid var(--line);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    table.compact-table tbody tr.row-main {
+      border-bottom: 1px solid var(--line-soft);
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+    table.compact-table tbody tr.row-main:hover { background: var(--bg-hover); }
+    table.compact-table tbody td {
+      padding: 7px 10px;
+      vertical-align: middle;
+    }
+
+    .id-tag {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      background: rgba(0, 111, 153, 0.08);
+      padding: 2px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .prio-dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .p-ALTA { background: #dc2626; }
+    .p-MEDIA { background: #006f99; }
+    .p-BAJA { background: #94a3b8; }
+
+    .st-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .st-PENDIENTE { background: rgba(217, 119, 6, 0.15); color: #b45309; }
+    .st-EN_PROCESO { background: rgba(0, 111, 153, 0.12); color: #006f99; }
+    .st-CERRADA { background: rgba(22, 163, 74, 0.13); color: #15803d; }
+
+    .t-title { font-weight: 700; color: var(--text-main); font-size: 12.2px; }
+    .t-sub { font-size: 11px; color: var(--text-muted); }
+
+    .user-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      font-weight: 700;
+      color: var(--accent-deep);
+      cursor: pointer;
+      text-align: left;
+    }
+    .user-link:hover { text-decoration: underline; color: var(--accent); }
+
+    .btn-xs {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text-main);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-xs:hover { border-color: var(--accent); color: var(--accent); background: var(--bg-hover); }
+    .btn-xs--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-xs--primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-xs--ok { background: #15803d; border-color: #15803d; color: #fff; }
+    .btn-xs--ok:hover { background: #166534; color: #fff; }
+
+    /* Fila expandida compacta */
+    .row-detail td {
+      background: #f8fbfd;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 11.8px;
+    }
+    .detail-flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .detail-reply {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      min-width: 320px;
+    }
+    .detail-reply input {
+      flex: 1;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(1, 71, 96, 0.22);
+      font: inherit;
+      font-size: 11.5px;
+    }
+
+    /* Ranking compacto de usuarios/técnicos (Estadísticas rápidas) */
+    .stats-drawer {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .stats-drawer.is-open { display: block; }
+    .stats-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .mini-stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 11.8px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    .mini-stat-row:hover { background: var(--bg-hover); }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <div class="brand">
+      <h1>Poder Judicial de la Provincia de Jujuy</h1>
+      <span>Visor Compacto · Pendientes de Hoy y Estadísticas por Usuario</span>
+    </div>
+    <nav class="top-nav">
+      <a href="#" class="is-active">Tareas</a>
+      <a href="#">Panel general</a>
+      <a href="#">Plano de IPs</a>
+      <a href="#">Vista móvil</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- 1. Tira compacta de Pendientes de Hoy + Consulta por Usuario -->
+    <div class="control-strip">
+      <div class="today-kpis">
+        <button class="kpi-chip kpi-chip--urgent is-active" onclick="setMode('HOY_PENDIENTES', this)">
+          ⏳ Pendientes Hoy <span class="n" id="cnt-pend-hoy">4</span>
+        </button>
+        <button class="kpi-chip" onclick="setMode('TODAS_HOY', this)">
+          📅 Todas Hoy <span class="n" id="cnt-todas">7</span>
+        </button>
+        <button class="kpi-chip" onclick="toggleStatsDrawer(this)">
+          📊 Ranking Usuarios / Técnicos
+        </button>
+      </div>
+
+      <div class="user-query-bar">
+        <select id="user-filter" class="u-select" onchange="selectUser(this.value)">
+          <option value="">👤 Consultar por Usuario o Técnico...</option>
+          <optgroup label="Técnicos del Taller">
+            <option value="TECH:Hector Farid Murad">🔧 Hector Farid Murad</option>
+            <option value="TECH:Gustavo Murad">🔧 Gustavo Murad</option>
+            <option value="TECH:Daniel Quiros">🔧 Daniel Quiros</option>
+            <option value="TECH:Gonzalo Mengual">🔧 Gonzalo Mengual</option>
+          </optgroup>
+          <optgroup label="Usuarios Solicitantes">
+            <option value="SOL:Dra. María López">🏛️ Dra. María López</option>
+            <option value="SOL:Carlos Fernández">🏛️ Carlos Fernández</option>
+            <option value="SOL:Ana Beatriz Ruiz">🏛️ Ana Beatriz Ruiz</option>
+            <option value="SOL:Rita Elizabeth Soria">🏛️ Rita Elizabeth Soria</option>
+          </optgroup>
+        </select>
+        <input id="q" class="u-search" type="search" placeholder="🔎 #ID, PC, fuero o palabra..." oninput="render()">
+      </div>
+    </div>
+
+    <!-- Drawer desplegable de Ranking para Estadísticas por Usuario / Técnico -->
+    <div class="stats-drawer" id="stats-drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:12px; color:#014760;">📊 Consulta rápida para estadísticas (clic en cualquier persona para ver sus tareas)</strong>
+        <button class="btn-xs" onclick="toggleStatsDrawer()">Cerrar ✕</button>
+      </div>
+      <div class="stats-cols" id="stats-cols"></div>
+    </div>
+
+    <!-- Ficha compacta de estadísticas cuando se selecciona un Usuario o Técnico -->
+    <div class="user-stats-card" id="user-stats-card"></div>
+
+    <!-- 2. BLOQUE PRINCIPAL: PENDIENTES DE HOY (Nuevas + En Proceso) -->
+    <section class="section-box" id="sec-pending">
+      <div class="section-head section-head--pending">
+        <div>⏳ Pendientes de Hoy (Sin asignar + En Proceso) <small>Clic en cualquier fila para detalle o comentario; clic en un nombre para ver sus estadísticas</small></div>
+        <span id="lbl-pending-count">4 tareas</span>
+      </div>
+      <table class="compact-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Estado</th>
+            <th>Asunto / Equipo</th>
+            <th>Solicitante / Fuero</th>
+            <th>Técnico</th>
+            <th>Hora</th>
+            <th style="text-align:right;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-pending"></tbody>
+      </table>
+    </section>
+
+    <!-- 3. BLOQUE SECUNDARIO: TERMINADAS HOY (Compacto y plegable) -->
+    <section class="section-box" id="sec-done">
+      <div class="section-head section-head--done" onclick="doneOpen = !doneOpen; render()">
+        <div>🟢 Terminadas Hoy <small>(clic para plegar / expandir)</small></div>
+        <span id="lbl-done-count">3 tareas ▾</span>
+      </div>
+      <div id="wrap-done">
+        <table class="compact-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Asunto / Nota de cierre</th>
+              <th>Solicitante / Fuero</th>
+              <th>Equipo</th>
+              <th>Técnico</th>
+              <th>Cierre</th>
+              <th style="text-align:right;">Info</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-done"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TASKS = [
+      { id: 912, status: 'PENDIENTE', prio: 'ALTA', tipo: 'Incidente', titulo: 'Impresora HP LaserJet atascada en Mesa de Entradas', desc: 'Error de fusor al imprimir cédulas urgentes.', equipo: 'IMP-CIV-04', solicitante: 'Dra. María López', fuero: 'Juzgado Civil Nº 2', tecnico: '', hora: '10:15', comments: 1, stock: 0 },
+      { id: 911, status: 'PENDIENTE', prio: 'MEDIA', tipo: 'Solicitud', titulo: 'Instalar token de firma digital y cert. en PC nueva', desc: 'Requiere drivers SafeNet y acceso a SIGJ.', equipo: 'PC-PEN-019', solicitante: 'Lic. Jorge Méndez', fuero: 'Cámara Penal', tecnico: '', hora: '09:50', comments: 0, stock: 0 },
+      { id: 908, status: 'EN_PROCESO', prio: 'ALTA', tipo: 'Incidente', titulo: 'PC no enciende tras corte de luz en Secretaría', desc: 'Sin señal de fuente. En banco de pruebas del taller.', equipo: 'PC-LAB-007', solicitante: 'Carlos Fernández', fuero: 'Tribunal del Trabajo', tecnico: 'Hector Farid Murad', hora: '08:40', comments: 2, stock: 1 },
+      { id: 905, status: 'EN_PROCESO', prio: 'MEDIA', tipo: 'Mantenimiento', titulo: 'Lento acceso a carpetas compartidas y sistema SIGJ', desc: 'Verificando cableado de red y DNS del puesto.', equipo: 'PC-FAM-012', solicitante: 'Ana Beatriz Ruiz', fuero: 'Juzgado de Familia', tecnico: 'Gustavo Murad', hora: '08:10', comments: 1, stock: 0 },
+      { id: 901, status: 'CERRADA', prio: 'BAJA', tipo: 'Incidente', titulo: 'Configurar escáner OCR en carpeta de red', desc: 'Unidad mapeada y probada digitalización PDF con OCR.', equipo: 'PC-ADM-003', solicitante: 'Rita Elizabeth Soria', fuero: 'Mesa de Entrada', tecnico: 'Daniel Quiros', hora: '08:05', comments: 1, stock: 0 },
+      { id: 899, status: 'CERRADA', prio: 'MEDIA', tipo: 'Hardware', titulo: 'Cambio de batería CMOS y ajuste de hora BIOS', desc: 'Se reemplazó pila CR2032 y sincronizó dominio AD.', equipo: 'PC-CIV-011', solicitante: 'Dra. María López', fuero: 'Juzgado Civil Nº 2', tecnico: 'Hector Farid Murad', hora: '07:50', comments: 0, stock: 1 },
+      { id: 896, status: 'CERRADA', prio: 'ALTA', tipo: 'Red', titulo: 'Sin conexión a impresora compartida de audiencias', desc: 'Reasignada IP fija y cola de impresión.', equipo: 'PC-PEN-004', solicitante: 'Carlos Fernández', fuero: 'Tribunal del Trabajo', tecnico: 'Hector Farid Murad', hora: '07:25', comments: 2, stock: 0 }
+    ];
+
+    let mode = 'HOY_PENDIENTES';
+    let selectedUser = ''; // 'TECH:Nombre' | 'SOL:Nombre' | ''
+    let expandedId = null;
+    let doneOpen = false;
+
+    function selectUser(val) {
+      selectedUser = val || '';
+      document.getElementById('user-filter').value = selectedUser;
+      if (selectedUser) {
+        doneOpen = true; // al consultar un usuario, mostrar también sus cerradas
+      }
+      render();
+    }
+
+    function toggleStatsDrawer() {
+      const el = document.getElementById('stats-drawer');
+      el.classList.toggle('is-open');
+      if (el.classList.contains('is-open')) renderStatsDrawer();
+    }
+
+    function renderStatsDrawer() {
+      const byTech = {};
+      const bySol = {};
+      TASKS.forEach(t => {
+        const tk = t.tecnico || 'Sin asignar';
+        byTech[tk] = byTech[tk] || { total: 0, pend: 0, done: 0 };
+        byTech[tk].total++;
+        if (t.status === 'CERRADA') byTech[tk].done++; else byTech[tk].pend++;
+
+        bySol[t.solicitante] = bySol[t.solicitante] || { total: 0, pend: 0, done: 0, fuero: t.fuero };
+        bySol[t.solicitante].total++;
+        if (t.status === 'CERRADA') bySol[t.solicitante].done++; else bySol[t.solicitante].pend++;
+      });
+
+      const techHtml = Object.entries(byTech).sort((a,b) => b[1].total - a[1].total).map(([name, s]) => `
+        <div class="mini-stat-row" onclick="selectUser('${name === 'Sin asignar' ? '' : 'TECH:' + name}')">
+          <span><strong>🔧 ${name}</strong></span>
+          <span>Total: <strong>${s.total}</strong> · Pend: <strong style="color:#b45309">${s.pend}</strong> · Resueltas: <strong style="color:#15803d">${s.done}</strong></span>
+        </div>`).join('');
+
+      const solHtml = Object.entries(bySol).sort((a,b) => b[1].total - a[1].total).map(([name, s]) => `
+        <div class="mini-stat-row" onclick="selectUser('SOL:${name}')">
+          <span><strong>🏛️ ${name}</strong> <span style="color:#5b7482">(${s.fuero})</span></span>
+          <span>Total: <strong>${s.total}</strong> · Pend: <strong style="color:#b45309">${s.pend}</strong> · Resueltas: <strong style="color:#15803d">${s.done}</strong></span>
+        </div>`).join('');
+
+      document.getElementById('stats-cols').innerHTML = `
+        <div><div style="font-size:11px; font-weight:800; color:#5b7482; margin-bottom:4px; text-transform:uppercase;">Por Técnico</div>${techHtml}</div>
+        <div><div style="font-size:11px; font-weight:800; color:#5b7482; margin-bottom:4px; text-transform:uppercase;">Por Solicitante</div>${solHtml}</div>`;
+    }
+
+    function renderUserStatsCard(filteredAll) {
+      const card = document.getElementById('user-stats-card');
+      if (!selectedUser) {
+        card.classList.remove('is-visible');
+        return;
+      }
+      const [kind, name] = selectedUser.split(':');
+      const total = filteredAll.length;
+      const nuevas = filteredAll.filter(t => t.status === 'PENDIENTE').length;
+      const proc = filteredAll.filter(t => t.status === 'EN_PROCESO').length;
+      const done = filteredAll.filter(t => t.status === 'CERRADA').length;
+      const pct = TASKS.length ? Math.round((total / TASKS.length) * 100) : 0;
+      const initials = name.split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
+
+      card.classList.add('is-visible');
+      card.innerHTML = `
+        <div class="us-left">
+          <div class="us-avatar">${initials}</div>
+          <div>
+            <div class="us-name">${name}</div>
+            <div class="us-role">${kind === 'TECH' ? 'Estadísticas como Técnico del Taller' : 'Estadísticas como Usuario Solicitante'} · ${pct}% del total cargado</div>
+          </div>
+        </div>
+        <div class="us-metrics">
+          <div class="us-metric"><strong>${total}</strong><span>Total</span></div>
+          <div class="us-metric"><strong style="color:#b45309">${nuevas + proc}</strong><span>Pendientes</span></div>
+          <div class="us-metric"><strong style="color:#15803d">${done}</strong><span>Terminadas</span></div>
+          <button class="btn-xs" onclick="selectUser('')">Quitar filtro ✕</button>
+        </div>`;
+    }
+
+    function render() {
+      const q = (document.getElementById('q').value || '').toLowerCase();
+      const base = TASKS.filter(t => {
+        if (selectedUser) {
+          const [kind, name] = selectedUser.split(':');
+          if (kind === 'TECH' && t.tecnico !== name) return false;
+          if (kind === 'SOL' && t.solicitante !== name) return false;
+        }
+        if (!q) return true;
+        return (`#${t.id} ${t.titulo} ${t.desc} ${t.solicitante} ${t.fuero} ${t.equipo} ${t.tecnico}`).toLowerCase().includes(q);
+      });
+
+      renderUserStatsCard(base);
+
+      const pending = base.filter(t => t.status === 'PENDIENTE' || t.status === 'EN_PROCESO');
+      const done = base.filter(t => t.status === 'CERRADA');
+
+      document.getElementById('lbl-pending-count').textContent = `${pending.length} pendientes`;
+      document.getElementById('lbl-done-count').textContent = `${done.length} terminadas ${doneOpen ? '▾' : '▸'}`;
+
+      document.getElementById('tbody-pending').innerHTML = pending.length ? pending.map(t => {
+        const exp = expandedId === t.id ? `
+          <tr class="row-detail"><td colspan="7">
+            <div class="detail-flex">
+              <div><strong>Detalle:</strong> ${t.desc}</div>
+              <div class="detail-reply">
+                <input type="text" placeholder="Nota o comentario rápido...">
+                <button class="btn-xs btn-xs--primary">Enviar</button>
+              </div>
+            </div>
+          </td></tr>` : '';
+        const acts = t.status === 'PENDIENTE'
+          ? `<button class="btn-xs btn-xs--primary" onclick="event.stopPropagation()">▶ Tomar</button>`
+          : `<button class="btn-xs btn-xs--ok" onclick="event.stopPropagation()">✓ Cerrar</button> <button class="btn-xs" onclick="event.stopPropagation()">💬 ${t.comments}</button> <button class="btn-xs" onclick="event.stopPropagation()">📦</button>`;
+        return `
+          <tr class="row-main" onclick="expandedId = (expandedId === ${t.id} ? null : ${t.id}); render()">
+            <td><span class="prio-dot p-${t.prio}" title="Prioridad ${t.prio}"></span><span class="id-tag">#${t.id}</span></td>
+            <td><span class="st-pill st-${t.status}">${t.status === 'PENDIENTE' ? 'Nueva' : 'En Proceso'}</span></td>
+            <td><div class="t-title">${t.titulo}</div><div class="t-sub">💻 ${t.equipo} · ${t.tipo}</div></td>
+            <td><button class="user-link" onclick="event.stopPropagation(); selectUser('SOL:${t.solicitante}')">${t.solicitante}</button><div class="t-sub">${t.fuero}</div></td>
+            <td>${t.tecnico ? `<button class="user-link" onclick="event.stopPropagation(); selectUser('TECH:${t.tecnico}')">${t.tecnico}</button>` : '<span style="color:#b45309; font-weight:700;">Sin asignar</span>'}</td>
+            <td style="white-space:nowrap; color:#5b7482;">${t.hora}</td>
+            <td style="text-align:right; white-space:nowrap;">${acts}</td>
+          </tr>${exp}`;
+      }).join('') : '<tr><td colspan="7" style="text-align:center; padding:18px; color:#5b7482;">✔ Sin tareas pendientes para este filtro.</td></tr>';
+
+      const showDoneSec = (mode === 'TODAS_HOY' || selectedUser || doneOpen);
+      document.getElementById('wrap-done').style.display = (doneOpen || mode === 'TODAS_HOY' || selectedUser) ? 'block' : 'none';
+      document.getElementById('tbody-done').innerHTML = done.length ? done.map(t => `
+        <tr class="row-main">
+          <td><span class="id-tag">#${t.id}</span></td>
+          <td><div class="t-title">${t.titulo}</div><div class="t-sub">✔ ${t.desc}</div></td>
+          <td><button class="user-link" onclick="selectUser('SOL:${t.solicitante}')">${t.solicitante}</button><div class="t-sub">${t.fuero}</div></td>
+          <td>💻 ${t.equipo}</td>
+          <td><button class="user-link" onclick="selectUser('TECH:${t.tecnico}')">${t.tecnico}</button></td>
+          <td style="white-space:nowrap; color:#15803d; font-weight:700;">${t.hora}</td>
+          <td style="text-align:right; white-space:nowrap;"><button class="btn-xs">💬 ${t.comments}</button> ${t.stock ? `<button class="btn-xs">📦 ${t.stock}</button>` : ''}</td>
+        </tr>`).join('') : '<tr><td colspan="7" style="text-align:center; padding:14px; color:#5b7482;">Sin tareas terminadas para este filtro.</td></tr>';
+    }
+
+    function setMode(m, btn) {
+      mode = m;
+      doneOpen = (m === 'TODAS_HOY');
+      document.querySelectorAll('.kpi-chip').forEach(b => b.classList.remove('is-active'));
+      if (btn) btn.classList.add('is-active');
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

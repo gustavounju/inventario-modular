@@ -238,44 +238,115 @@
 			</div>
 		</section>
 
-		<!-- ===== SPEC-007: CENTRO DE COMANDO (BANDEJA OPERATIVA + PANEL INSPECTOR) ===== -->
-		<section class="cmd-workspace" id="cmd-workspace" aria-label="Centro de Comando de Tareas">
-			<!-- Panel Izquierdo: Bandeja Operativa Unificada -->
-			<div class="cmd-inbox-panel">
-				<div class="cmd-inbox-toolbar">
-					<div class="cmd-status-tabs" id="cmd-status-tabs" role="tablist" aria-label="Estados de tareas">
-						<button type="button" class="cmd-stab is-active" data-tab="ACTIVAS" role="tab">
-							<span>⚡ Activas</span>
-							<span class="cmd-stab-count" id="cmd-cnt-ACTIVAS">0</span>
-						</button>
-						<button type="button" class="cmd-stab" data-tab="PENDIENTE" role="tab">
-							<span>🟠 Nuevas</span>
-							<span class="cmd-stab-count" id="cmd-cnt-PENDIENTE">0</span>
-						</button>
-						<button type="button" class="cmd-stab" data-tab="EN_PROCESO" role="tab">
-							<span>🔵 En Proceso</span>
-							<span class="cmd-stab-count" id="cmd-cnt-EN_PROCESO">0</span>
-						</button>
-						<button type="button" class="cmd-stab" data-tab="CERRADA" role="tab">
-							<span>🟢 Terminadas</span>
-							<span class="cmd-stab-count" id="cmd-cnt-CERRADA">0</span>
-						</button>
-						<button type="button" class="cmd-stab" data-tab="CANCELADA" role="tab">
-							<span>⚫ Canceladas</span>
-							<span class="cmd-stab-count" id="cmd-cnt-CANCELADA">0</span>
-						</button>
-					</div>
-					<div class="cmd-search-wrap">
-						<input id="cmd-quick-search" class="cmd-search-input" type="search"
-						       placeholder="🔎 Filtrar por #ID, solicitante, fuero, PC o título…"
-						       autocomplete="off" aria-label="Buscar tareas en la bandeja">
-					</div>
+		<!-- ===== SPEC-008: VISOR COMPACTO (PENDIENTES DE HOY + ESTADÍSTICAS POR USUARIO) ===== -->
+		<section class="vc-workspace" id="visor-compact-workspace" aria-label="Visor Compacto de Tareas">
+			<!-- 1. Barra compacta de control: Pendientes Hoy + Consulta por Usuario/Técnico -->
+			<div class="vc-control-strip">
+				<div class="vc-today-kpis">
+					<button type="button" class="vc-kpi-chip vc-kpi-chip--urgent is-active" data-vc-scope="PENDIENTES">
+						<span>⏳ Pendientes Hoy</span>
+						<span class="vc-n" id="vc-cnt-pendientes">0</span>
+					</button>
+					<button type="button" class="vc-kpi-chip" data-vc-scope="TODAS">
+						<span>📅 Todas</span>
+						<span class="vc-n" id="vc-cnt-todas">0</span>
+					</button>
+					<button type="button" class="vc-kpi-chip" id="vc-btn-ranking" data-vc-toggle-ranking="true">
+						<span>📊 Ranking Usuarios / Técnicos</span>
+					</button>
 				</div>
-				<div class="cmd-task-list" id="cmd-task-list" role="region" aria-label="Listado de tareas"></div>
+
+				<div class="vc-user-query-bar">
+					<select id="vc-user-select" class="vc-select" aria-label="Consultar tareas y estadísticas por usuario o técnico">
+						<option value="">👤 Consultar por Usuario o Técnico…</option>
+					</select>
+					<input id="vc-quick-search" class="vc-search" type="search"
+					       placeholder="🔎 #ID, PC, fuero o palabra…" autocomplete="off"
+					       aria-label="Filtrar tareas rápidamente">
+				</div>
 			</div>
 
-			<!-- Panel Derecho: Inspector de Tarea en Vivo -->
-			<aside class="cmd-inspector-panel" id="cmd-inspector" aria-label="Detalle e Inspector de Tarea"></aside>
+			<!-- 2. Drawer desplegable de Ranking para Estadísticas -->
+			<div class="vc-stats-drawer" id="vc-stats-drawer">
+				<div class="vc-stats-drawer-head">
+					<strong>📊 Consulta rápida para estadísticas (clic en cualquier persona para ver sus tareas)</strong>
+					<button type="button" class="vc-btn-xs" data-vc-toggle-ranking="true">Cerrar ✕</button>
+				</div>
+				<div class="vc-stats-cols" id="vc-stats-cols"></div>
+			</div>
+
+			<!-- 3. Ficha compacta de estadísticas del Usuario/Técnico seleccionado -->
+			<div class="vc-user-stats-card" id="vc-user-stats-card"></div>
+
+			<!-- 4. Bloque principal: PENDIENTES (Nuevas sin asignar + En Proceso) -->
+			<div class="vc-section-box" id="vc-sec-pending">
+				<div class="vc-section-head vc-section-head--pending">
+					<div>⏳ Pendientes (Sin asignar + En Proceso) <small>Clic en una fila para detalle/comentario · clic en un nombre para ver sus estadísticas</small></div>
+					<span id="vc-lbl-pending-count">0 pendientes</span>
+				</div>
+				<div class="vc-table-wrap">
+					<table class="vc-table">
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>Estado</th>
+								<th>Asunto / Equipo</th>
+								<th>Solicitante / Fuero</th>
+								<th>Técnico</th>
+								<th>Hora</th>
+								<th style="text-align:right;">Acciones</th>
+							</tr>
+						</thead>
+						<tbody id="vc-tbody-pending"></tbody>
+					</table>
+				</div>
+			</div>
+
+			<!-- 5. Bloque secundario plegable: TERMINADAS -->
+			<div class="vc-section-box" id="vc-sec-done">
+				<div class="vc-section-head vc-section-head--done" id="vc-head-done" role="button" tabindex="0">
+					<div>🟢 Terminadas <small>(clic para plegar / expandir)</small></div>
+					<span id="vc-lbl-done-count">0 terminadas ▸</span>
+				</div>
+				<div class="vc-table-wrap" id="vc-wrap-done" style="display:none;">
+					<table class="vc-table">
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>Asunto / Nota de cierre</th>
+								<th>Solicitante / Fuero</th>
+								<th>Equipo</th>
+								<th>Técnico</th>
+								<th>Cierre</th>
+								<th style="text-align:right;">Info</th>
+							</tr>
+						</thead>
+						<tbody id="vc-tbody-done"></tbody>
+					</table>
+				</div>
+			</div>
+
+			<!-- 6. Bloque opcional plegable: CANCELADAS (solo visible si hay) -->
+			<div class="vc-section-box" id="vc-sec-cancelled" style="display:none;">
+				<div class="vc-section-head vc-section-head--cancelled" id="vc-head-cancelled" role="button" tabindex="0">
+					<div>⚫ Canceladas <small>(clic para plegar / expandir)</small></div>
+					<span id="vc-lbl-cancelled-count">0 canceladas ▸</span>
+				</div>
+				<div class="vc-table-wrap" id="vc-wrap-cancelled" style="display:none;">
+					<table class="vc-table">
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>Asunto / Motivo</th>
+								<th>Equipo</th>
+								<th>Fecha</th>
+								<th style="text-align:right;">Info</th>
+							</tr>
+						</thead>
+						<tbody id="vc-tbody-cancelled"></tbody>
+					</table>
+				</div>
+			</div>
 		</section>
 
 		<!-- ===== TABLERO KANBAN (fuente viva de datos / vista alternativa) ===== -->

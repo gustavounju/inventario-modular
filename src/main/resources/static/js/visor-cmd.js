@@ -1,20 +1,24 @@
 /**
- * SPEC-007: Visor de Tareas — Centro de Comando (Bandeja Operativa + Panel Inspector en Vivo)
+ * SPEC-008: Visor Compacto de Tareas — Pendientes de Hoy + Consulta y Estadísticas por Usuario/Técnico
  * Sincroniza en tiempo real con #kanban-board (alimentado por Thymeleaf, visor-live.js y electoral-bar.js)
- * sin duplicar lógica de negocio ni alterar endpoints del backend.
+ * sin alterar endpoints del backend ni lógica de permisos/CSRF.
  */
 (function () {
     'use strict';
 
-    const STORAGE_VIEW_KEY = 'visor_layout_mode_v1'; // 'cmd' | 'kanban'
+    const STORAGE_VIEW_KEY = 'visor_layout_mode_v2'; // 'compact' | 'kanban'
 
     const state = {
-        tab: 'ACTIVAS', // ACTIVAS | PENDIENTE | EN_PROCESO | CERRADA | CANCELADA
+        mode: 'compact',        // 'compact' | 'kanban'
+        scope: 'PENDIENTES',    // 'PENDIENTES' | 'TODAS'
+        selectedUser: '',       // '' | 'TECH:<nombre>' | 'SOL:<nombre>'
         query: '',
-        selectedId: null,
-        tasks: [],
-        mode: 'cmd',
-        closeDraftOpen: false
+        expandedId: null,
+        closeDraftId: null,
+        doneOpen: false,
+        cancelledOpen: false,
+        statsDrawerOpen: false,
+        tasks: []
     };
 
     let syncTimer = null;
@@ -37,7 +41,7 @@
     }
 
     function escapeHtml(str) {
-        if (!str) return '';
+        if (str == null) return '';
         return String(str)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
@@ -78,15 +82,12 @@
     function parseCommentsForTask(id) {
         const modal = document.getElementById('comments-modal-' + id);
         if (!modal) return [];
-        const nodes = modal.querySelectorAll('.kcomment');
         const list = [];
-        nodes.forEach(function (node) {
+        modal.querySelectorAll('.kcomment').forEach(function (node) {
             const author = (node.querySelector('.kcomment-author')?.textContent || 'Técnico').trim();
             const date = (node.querySelector('.kcomment-date')?.textContent || '').trim();
             const text = (node.querySelector('.kcomment-text')?.textContent || '').trim();
-            if (text) {
-                list.push({ author: author, date: date, text: text });
-            }
+            if (text) list.push({ author: author, date: date, text: text });
         });
         return list;
     }
@@ -101,10 +102,7 @@
             const match = (badge.textContent || '').match(/\d+/);
             count = match ? parseInt(match[0], 10) : 0;
         }
-        return {
-            hasModal: !!modal,
-            count: count
-        };
+        return { hasModal: !!modal, count: count };
     }
 
     function extractTasksFromKanban() {
@@ -112,35 +110,25 @@
         if (!board) return [];
 
         const extracted = [];
-        const cols = board.querySelectorAll('.kanban-col[data-status]');
-
-        cols.forEach(function (col) {
+        board.querySelectorAll('.kanban-col[data-status]').forEach(function (col) {
             const status = col.getAttribute('data-status') || 'PENDIENTE';
-            const cards = col.querySelectorAll('.kcard');
-
-            cards.forEach(function (card) {
-                // Respetar filtros externos (ej: electoral-bar.js)
+            col.querySelectorAll('.kcard').forEach(function (card) {
                 if (card.style.display === 'none' || card.classList.contains('is-filtered-out')) {
                     return;
                 }
-
                 const id = card.getAttribute('data-id') || (card.id || '').replace('kcard-', '');
                 if (!id) return;
 
                 const title = (card.querySelector('.kcard-title')?.textContent || 'Sin título').trim();
                 const desc = (card.querySelector('.kcard-desc')?.textContent || '').trim();
 
-                // Tipo y prioridad
                 let tipo = 'Incidente';
-                const badges = card.querySelectorAll('.kcard-header .kbadge');
-                badges.forEach(function (b) {
+                card.querySelectorAll('.kcard-header .kbadge').forEach(function (b) {
                     if (!b.classList.contains('kbadge--priority') &&
                         !b.classList.contains('kbadge--done') &&
                         !b.classList.contains('kbadge--cancelled')) {
                         const txt = (b.textContent || '').trim();
-                        if (txt && txt !== 'PC Disponible') {
-                            tipo = txt;
-                        }
+                        if (txt && txt !== 'PC Disponible') tipo = txt;
                     }
                 });
 
@@ -148,16 +136,13 @@
                 let prioridad = 'MEDIA';
                 if (prioEl) {
                     const pTxt = (prioEl.textContent || '').trim().toUpperCase();
-                    if (pTxt === 'ALTA' || pTxt === 'BAJA' || pTxt === 'MEDIA') {
-                        prioridad = pTxt;
-                    }
+                    if (pTxt === 'ALTA' || pTxt === 'BAJA' || pTxt === 'MEDIA') prioridad = pTxt;
                 }
 
-                // Metadatos
                 const metaItems = card.querySelectorAll('.kcard-meta-item');
                 const equipo = metaItems.length > 0 ? (metaItems[0].textContent || 'PC genérica').trim() : 'PC genérica';
                 const solicitanteEl = card.querySelector('.kcard-meta-item--solicitante');
-                const solicitante = (solicitanteEl?.textContent || card.getAttribute('data-usuario') || '—').trim();
+                const solicitante = (solicitanteEl?.textContent || card.getAttribute('data-usuario') || 'Sin solicitante').trim();
                 const fueroEl = card.querySelector('.kcard-meta-item--fuero');
                 const fuero = (fueroEl?.textContent || card.getAttribute('data-fuero') || 'Sin fuero').trim();
                 const assigneeEl = card.querySelector('.kcard-meta-item--assignee');
@@ -165,9 +150,6 @@
                 const responsable = rawResp || (assigneeEl ? assigneeEl.textContent.replace(/^→\s*/, '').trim() : '');
                 const dateEl = card.querySelector('.kcard-meta-item--date');
                 const fecha = (dateEl?.textContent || '').trim();
-
-                const comments = parseCommentsForTask(id);
-                const stock = parseStockInfo(id, card);
 
                 extracted.push({
                     id: String(id),
@@ -181,8 +163,8 @@
                     fuero: fuero,
                     responsable: responsable,
                     fecha: fecha,
-                    comments: comments,
-                    stock: stock
+                    comments: parseCommentsForTask(id),
+                    stock: parseStockInfo(id, card)
                 });
             });
         });
@@ -190,35 +172,53 @@
         return extracted;
     }
 
-    function getCounts(tasks) {
-        let pendientes = 0;
-        let enProceso = 0;
-        let cerradas = 0;
-        let canceladas = 0;
-        tasks.forEach(function (t) {
-            if (t.status === 'PENDIENTE') pendientes++;
-            else if (t.status === 'EN_PROCESO') enProceso++;
-            else if (t.status === 'CERRADA') cerradas++;
-            else if (t.status === 'CANCELADA') canceladas++;
+    function populateUserDropdown() {
+        const select = document.getElementById('vc-user-select');
+        if (!select) return;
+
+        const techSet = new Set();
+        const solSet = new Set();
+
+        state.tasks.forEach(function (t) {
+            if (t.responsable) techSet.add(t.responsable);
+            if (t.solicitante && t.solicitante !== '—' && t.solicitante !== 'Sin solicitante') {
+                solSet.add(t.solicitante);
+            }
         });
-        return {
-            ACTIVAS: pendientes + enProceso,
-            PENDIENTE: pendientes,
-            EN_PROCESO: enProceso,
-            CERRADA: cerradas,
-            CANCELADA: canceladas
-        };
+
+        const techs = Array.from(techSet).sort(function (a, b) { return a.localeCompare(b, 'es'); });
+        const sols = Array.from(solSet).sort(function (a, b) { return a.localeCompare(b, 'es'); });
+
+        let html = '<option value="">👤 Consultar por Usuario o Técnico…</option>';
+        if (techs.length > 0) {
+            html += '<optgroup label="Técnicos del Taller">';
+            techs.forEach(function (name) {
+                html += '<option value="TECH:' + escapeHtml(name) + '">🔧 ' + escapeHtml(name) + '</option>';
+            });
+            html += '</optgroup>';
+        }
+        if (sols.length > 0) {
+            html += '<optgroup label="Usuarios Solicitantes">';
+            sols.forEach(function (name) {
+                html += '<option value="SOL:' + escapeHtml(name) + '">🏛️ ' + escapeHtml(name) + '</option>';
+            });
+            html += '</optgroup>';
+        }
+
+        select.innerHTML = html;
+        select.value = state.selectedUser;
     }
 
-    function getFilteredTasks() {
+    function getFilteredBaseTasks() {
         const q = state.query.trim().toLowerCase();
         return state.tasks.filter(function (t) {
-            if (state.tab === 'ACTIVAS') {
-                if (t.status !== 'PENDIENTE' && t.status !== 'EN_PROCESO') return false;
-            } else if (t.status !== state.tab) {
-                return false;
+            if (state.selectedUser) {
+                const idx = state.selectedUser.indexOf(':');
+                const kind = state.selectedUser.slice(0, idx);
+                const name = state.selectedUser.slice(idx + 1);
+                if (kind === 'TECH' && t.responsable !== name) return false;
+                if (kind === 'SOL' && t.solicitante !== name) return false;
             }
-
             if (!q) return true;
             const hay = (
                 '#' + t.id + ' ' +
@@ -234,238 +234,332 @@
         });
     }
 
-    function statusMeta(status) {
-        switch (status) {
-            case 'PENDIENTE':
-                return { label: '🟠 Nueva', cls: 'cmd-state--nueva' };
-            case 'EN_PROCESO':
-                return { label: '🔵 En Proceso', cls: 'cmd-state--proceso' };
-            case 'CERRADA':
-                return { label: '🟢 Terminada', cls: 'cmd-state--terminada' };
-            case 'CANCELADA':
-                return { label: '⚫ Cancelada', cls: 'cmd-state--cancelada' };
-            default:
-                return { label: status, cls: 'cmd-state--proceso' };
-        }
-    }
+    function renderStatsDrawer() {
+        const drawer = document.getElementById('vc-stats-drawer');
+        const colsEl = document.getElementById('vc-stats-cols');
+        if (!drawer || !colsEl) return;
 
-    function priorityClass(prio) {
-        if (prio === 'ALTA') return 'cmd-prio--alta';
-        if (prio === 'BAJA') return 'cmd-prio--baja';
-        return 'cmd-prio--media';
-    }
+        drawer.classList.toggle('is-open', state.statsDrawerOpen);
+        if (!state.statsDrawerOpen) return;
 
-    function updateTabCounts() {
-        const counts = getCounts(state.tasks);
-        Object.keys(counts).forEach(function (key) {
-            const el = document.getElementById('cmd-cnt-' + key);
-            if (el) el.textContent = String(counts[key]);
+        const byTech = {};
+        const bySol = {};
+
+        state.tasks.forEach(function (t) {
+            const tk = t.responsable || 'Sin asignar';
+            if (!byTech[tk]) byTech[tk] = { total: 0, pend: 0, done: 0 };
+            byTech[tk].total++;
+            if (t.status === 'CERRADA') byTech[tk].done++;
+            else if (t.status === 'PENDIENTE' || t.status === 'EN_PROCESO') byTech[tk].pend++;
+
+            const sol = t.solicitante || 'Sin solicitante';
+            if (!bySol[sol]) bySol[sol] = { total: 0, pend: 0, done: 0, fuero: t.fuero };
+            bySol[sol].total++;
+            if (t.status === 'CERRADA') bySol[sol].done++;
+            else if (t.status === 'PENDIENTE' || t.status === 'EN_PROCESO') bySol[sol].pend++;
         });
-    }
 
-    function renderList() {
-        const listEl = document.getElementById('cmd-task-list');
-        if (!listEl) return;
-
-        const items = getFilteredTasks();
-
-        // Asegurar que haya una tarea seleccionada válida
-        if (items.length > 0) {
-            const existsInFiltered = items.some(function (t) { return t.id === state.selectedId; });
-            if (!existsInFiltered) {
-                state.selectedId = items[0].id;
-                state.closeDraftOpen = false;
-            }
-        } else {
-            // Si la seleccionada ya no existe en absoluto, limpiar
-            const existsAnywhere = state.tasks.some(function (t) { return t.id === state.selectedId; });
-            if (!existsAnywhere) {
-                state.selectedId = null;
-            }
-        }
-
-        if (items.length === 0) {
-            const emptyMsg = state.query.trim()
-                ? 'No se encontraron tareas que coincidan con "' + escapeHtml(state.query.trim()) + '".'
-                : 'No hay tareas en esta bandeja.';
-            listEl.innerHTML =
-                '<div class="cmd-empty-state">' +
-                    '<div class="cmd-empty-icon">📋</div>' +
-                    '<p class="cmd-empty-title">' + emptyMsg + '</p>' +
-                    '<p class="cmd-empty-sub">Puede cambiar de pestaña arriba o usar <strong>🔍 Filtros</strong> para ver otras fechas.</p>' +
-                '</div>';
-            renderInspector();
-            return;
-        }
-
-        const html = items.map(function (t) {
-            const st = statusMeta(t.status);
-            const selectedCls = t.id === state.selectedId ? ' is-selected' : '';
-            const techHtml = t.responsable
-                ? '<span class="cmd-tech-pill">👤 ' + escapeHtml(t.responsable) + '</span>'
-                : '<span class="cmd-tech-pill cmd-tech-pill--unassigned">Sin asignar</span>';
-            const extraBadges = [];
-            if (t.comments.length > 0) {
-                extraBadges.push('<span class="cmd-mini-chip" title="Comentarios">💬 ' + t.comments.length + '</span>');
-            }
-            if (t.stock.count > 0) {
-                extraBadges.push('<span class="cmd-mini-chip" title="Stock asociado">📦 ' + t.stock.count + '</span>');
-            }
-
-            return (
-                '<div class="cmd-task-row' + selectedCls + '" role="button" tabindex="0" data-task-id="' + escapeHtml(t.id) + '">' +
-                    '<div class="cmd-prio-bar ' + priorityClass(t.prioridad) + '" title="Prioridad ' + escapeHtml(t.prioridad) + '"></div>' +
-                    '<div class="cmd-task-id">#' + escapeHtml(t.id) + '</div>' +
-                    '<div class="cmd-task-main">' +
-                        '<div class="cmd-task-title" title="' + escapeHtml(t.title) + '">' + escapeHtml(t.title) + '</div>' +
-                        '<div class="cmd-task-meta">' +
-                            '<span class="cmd-meta-chip">🏛️ ' + escapeHtml(t.fuero) + '</span>' +
-                            '<span class="cmd-meta-text">👤 ' + escapeHtml(t.solicitante) + '</span>' +
-                            '<span class="cmd-meta-text">💻 ' + escapeHtml(t.equipo) + '</span>' +
-                            (t.fecha ? '<span class="cmd-meta-text">🕒 ' + escapeHtml(t.fecha) + '</span>' : '') +
-                            extraBadges.join('') +
-                        '</div>' +
-                    '</div>' +
-                    '<div class="cmd-task-right">' +
-                        '<span class="cmd-state-pill ' + st.cls + '">' + st.label + '</span>' +
-                        techHtml +
-                    '</div>' +
-                '</div>'
-            );
-        }).join('');
-
-        listEl.innerHTML = html;
-        renderInspector();
-    }
-
-    function renderInspector() {
-        const panel = document.getElementById('cmd-inspector');
-        if (!panel) return;
-
-        // Evitar destruir el input si el usuario está escribiendo activamente en el inspector
-        const activeEl = document.activeElement;
-        const isTypingInInspector = activeEl && panel.contains(activeEl) &&
-            (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
-
-        const task = state.tasks.find(function (t) { return t.id === state.selectedId; });
-
-        if (!task) {
-            panel.innerHTML =
-                '<div class="cmd-insp-empty">' +
-                    '<div class="cmd-empty-icon">🧭</div>' +
-                    '<h3>Seleccione una tarea</h3>' +
-                    '<p>Haga clic en cualquier fila de la bandeja izquierda para ver el detalle completo, historial de comentarios y acciones directas.</p>' +
-                '</div>';
-            return;
-        }
-
-        // Si el usuario está escribiendo en la misma tarea, no re-renderizar encima de su foco
-        if (isTypingInInspector && panel.getAttribute('data-rendered-id') === task.id) {
-            return;
-        }
-
-        panel.setAttribute('data-rendered-id', task.id);
-
-        const st = statusMeta(task.status);
-        const admin = isAdminUser();
-
-        // Botones de acción según estado y permisos
-        let actionsHtml = '';
-        if (admin) {
-            if (task.status === 'PENDIENTE') {
-                actionsHtml += '<button type="button" class="cmd-btn cmd-btn--primary" data-cmd-action="tomar" data-id="' + escapeHtml(task.id) + '">▶ Tomar tarea</button>';
-                actionsHtml += '<button type="button" class="cmd-btn cmd-btn--ok" data-cmd-action="toggle-close" data-id="' + escapeHtml(task.id) + '">✓ Finalizar</button>';
-                actionsHtml += '<button type="button" class="cmd-btn cmd-btn--danger" data-cmd-action="cancelar" data-id="' + escapeHtml(task.id) + '">✕ Cancelar</button>';
-            } else if (task.status === 'EN_PROCESO') {
-                actionsHtml += '<button type="button" class="cmd-btn cmd-btn--ok" data-cmd-action="toggle-close" data-id="' + escapeHtml(task.id) + '">✓ Finalizar tarea</button>';
-                actionsHtml += '<button type="button" class="cmd-btn" data-cmd-action="soltar" data-id="' + escapeHtml(task.id) + '">⏏ Soltar</button>';
-                if (task.stock.hasModal) {
-                    actionsHtml += '<button type="button" class="cmd-btn" data-cmd-action="stock" data-id="' + escapeHtml(task.id) + '">📦 Stock (' + task.stock.count + ')</button>';
-                }
-                actionsHtml += '<button type="button" class="cmd-btn cmd-btn--danger" data-cmd-action="cancelar" data-id="' + escapeHtml(task.id) + '">✕ Cancelar</button>';
-            } else {
-                actionsHtml += '<button type="button" class="cmd-btn cmd-btn--primary" data-cmd-action="reabrir" data-id="' + escapeHtml(task.id) + '">↺ Reabrir en Proceso</button>';
-                if (task.stock.hasModal) {
-                    actionsHtml += '<button type="button" class="cmd-btn" data-cmd-action="stock" data-id="' + escapeHtml(task.id) + '">📦 Ver Stock (' + task.stock.count + ')</button>';
-                }
-            }
-        } else if (task.stock.hasModal) {
-            actionsHtml += '<button type="button" class="cmd-btn" data-cmd-action="stock" data-id="' + escapeHtml(task.id) + '">📦 Ver Stock (' + task.stock.count + ')</button>';
-        }
-
-        // Panel inline opcional para nota de cierre
-        const closeBoxHtml = (admin && state.closeDraftOpen && (task.status === 'EN_PROCESO' || task.status === 'PENDIENTE'))
-            ? '<form class="cmd-close-inline" data-cmd-close-form="' + escapeHtml(task.id) + '">' +
-                  '<input type="text" name="observacionesCierre" maxlength="200" placeholder="Nota de cierre opcional (ej: se cambió fuente y se probó)…">' +
-                  '<button type="submit" class="cmd-btn cmd-btn--ok">Confirmar cierre</button>' +
-                  '<button type="button" class="cmd-btn" data-cmd-action="cancel-close-draft">Cancelar</button>' +
-              '</form>'
-            : '';
-
-        const descLabel = (task.status === 'CERRADA')
-            ? 'Nota de cierre'
-            : (task.status === 'CANCELADA' ? 'Motivo de cancelación' : 'Detalle del incidente');
-
-        const descText = task.desc || 'Sin descripción adicional registrada.';
-
-        const commentsHtml = task.comments.length > 0
-            ? task.comments.map(function (c) {
+        const techRows = Object.entries(byTech)
+            .sort(function (a, b) { return b[1].total - a[1].total; })
+            .map(function (entry) {
+                const name = entry[0];
+                const s = entry[1];
+                const val = name === 'Sin asignar' ? '' : 'TECH:' + name;
                 return (
-                    '<div class="cmd-comment-bubble">' +
-                        '<div class="cmd-comment-head">' +
-                            '<strong>' + escapeHtml(c.author) + '</strong>' +
-                            '<small>' + escapeHtml(c.date) + '</small>' +
-                        '</div>' +
-                        '<p>' + escapeHtml(c.text) + '</p>' +
+                    '<div class="vc-stat-row" data-select-user="' + escapeHtml(val) + '">' +
+                        '<span class="vc-stat-name">🔧 ' + escapeHtml(name) + '</span>' +
+                        '<span class="vc-stat-nums">Total: <strong>' + s.total + '</strong> · Pend: <strong class="vc-num-warn">' + s.pend + '</strong> · Resueltas: <strong class="vc-num-ok">' + s.done + '</strong></span>' +
                     '</div>'
                 );
-            }).join('')
-            : '<p class="cmd-no-comments">Sin comentarios registrados todavía.</p>';
+            }).join('');
 
-        const replyBoxHtml = admin
-            ? '<form class="cmd-reply-box" data-cmd-comment-form="' + escapeHtml(task.id) + '">' +
-                  '<input type="text" name="comentario" maxlength="1000" required placeholder="Escribir comentario o avance técnico…">' +
-                  '<button type="submit" class="cmd-btn cmd-btn--primary">Enviar</button>' +
+        const solRows = Object.entries(bySol)
+            .sort(function (a, b) { return b[1].total - a[1].total; })
+            .slice(0, 25)
+            .map(function (entry) {
+                const name = entry[0];
+                const s = entry[1];
+                const val = 'SOL:' + name;
+                return (
+                    '<div class="vc-stat-row" data-select-user="' + escapeHtml(val) + '">' +
+                        '<span class="vc-stat-name">🏛️ ' + escapeHtml(name) + ' <small>(' + escapeHtml(s.fuero) + ')</small></span>' +
+                        '<span class="vc-stat-nums">Total: <strong>' + s.total + '</strong> · Pend: <strong class="vc-num-warn">' + s.pend + '</strong> · Resueltas: <strong class="vc-num-ok">' + s.done + '</strong></span>' +
+                    '</div>'
+                );
+            }).join('');
+
+        colsEl.innerHTML =
+            '<div class="vc-stat-col">' +
+                '<div class="vc-stat-col-title">Por Técnico del Taller</div>' +
+                (techRows || '<p class="vc-empty-inline">Sin datos.</p>') +
+            '</div>' +
+            '<div class="vc-stat-col">' +
+                '<div class="vc-stat-col-title">Por Usuario Solicitante</div>' +
+                (solRows || '<p class="vc-empty-inline">Sin datos.</p>') +
+            '</div>';
+    }
+
+    function renderUserStatsCard(filteredBase) {
+        const card = document.getElementById('vc-user-stats-card');
+        if (!card) return;
+
+        if (!state.selectedUser) {
+            card.classList.remove('is-visible');
+            card.innerHTML = '';
+            return;
+        }
+
+        const idx = state.selectedUser.indexOf(':');
+        const kind = state.selectedUser.slice(0, idx);
+        const name = state.selectedUser.slice(idx + 1);
+
+        const total = filteredBase.length;
+        const pendientes = filteredBase.filter(function (t) { return t.status === 'PENDIENTE' || t.status === 'EN_PROCESO'; }).length;
+        const terminadas = filteredBase.filter(function (t) { return t.status === 'CERRADA'; }).length;
+        const canceladas = filteredBase.filter(function (t) { return t.status === 'CANCELADA'; }).length;
+        const pct = state.tasks.length > 0 ? Math.round((total / state.tasks.length) * 100) : 0;
+
+        const initials = name.split(/\s+/).filter(Boolean).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase() || '?';
+
+        card.classList.add('is-visible');
+        card.innerHTML =
+            '<div class="vc-us-left">' +
+                '<div class="vc-us-avatar">' + escapeHtml(initials) + '</div>' +
+                '<div>' +
+                    '<div class="vc-us-name">' + escapeHtml(name) + '</div>' +
+                    '<div class="vc-us-role">' + (kind === 'TECH' ? 'Estadísticas como Técnico del Taller' : 'Estadísticas como Usuario Solicitante') + ' · ' + pct + '% de las tareas cargadas</div>' +
+                '</div>' +
+            '</div>' +
+            '<div class="vc-us-metrics">' +
+                '<div class="vc-us-metric"><strong>' + total + '</strong><span>Total</span></div>' +
+                '<div class="vc-us-metric"><strong class="vc-num-warn">' + pendientes + '</strong><span>Pendientes</span></div>' +
+                '<div class="vc-us-metric"><strong class="vc-num-ok">' + terminadas + '</strong><span>Terminadas</span></div>' +
+                (canceladas > 0 ? '<div class="vc-us-metric"><strong>' + canceladas + '</strong><span>Canceladas</span></div>' : '') +
+                '<button type="button" class="vc-btn-xs" data-vc-action="clear-user">Quitar filtro ✕</button>' +
+            '</div>';
+    }
+
+    function buildDetailRowHtml(t, colSpan) {
+        const admin = isAdminUser();
+        const isClosing = state.closeDraftId === t.id;
+
+        const commentsHtml = t.comments.length > 0
+            ? '<div class="vc-detail-comments">' +
+                t.comments.map(function (c) {
+                    return '<div class="vc-comment-line"><strong>' + escapeHtml(c.author) + '</strong> <small>(' + escapeHtml(c.date) + ')</small>: ' + escapeHtml(c.text) + '</div>';
+                }).join('') +
+              '</div>'
+            : '';
+
+        const closeFormHtml = (admin && isClosing && (t.status === 'PENDIENTE' || t.status === 'EN_PROCESO'))
+            ? '<form class="vc-inline-form vc-inline-form--close" data-vc-close-form="' + escapeHtml(t.id) + '">' +
+                  '<input type="text" name="observacionesCierre" maxlength="200" placeholder="Nota de cierre opcional…">' +
+                  '<button type="submit" class="vc-btn-xs vc-btn-xs--ok">Confirmar cierre</button>' +
+                  '<button type="button" class="vc-btn-xs" data-vc-action="cancel-close">Cancelar</button>' +
               '</form>'
             : '';
 
-        panel.innerHTML =
-            '<div class="cmd-insp-header">' +
-                '<div class="cmd-insp-top-meta">' +
-                    '<div class="cmd-insp-badges">' +
-                        '<span class="cmd-task-id">#' + escapeHtml(task.id) + '</span>' +
-                        '<span class="cmd-type-badge">' + escapeHtml(task.tipo) + '</span>' +
-                        '<span class="cmd-prio-pill ' + priorityClass(task.prioridad) + '">' + escapeHtml(task.prioridad) + '</span>' +
+        const replyFormHtml = admin
+            ? '<form class="vc-inline-form" data-vc-comment-form="' + escapeHtml(t.id) + '">' +
+                  '<input type="text" name="comentario" maxlength="1000" required placeholder="Agregar comentario rápido…">' +
+                  '<button type="submit" class="vc-btn-xs vc-btn-xs--primary">Enviar</button>' +
+              '</form>'
+            : '';
+
+        const extraAdminBtns = admin
+            ? (t.status === 'EN_PROCESO'
+                ? '<button type="button" class="vc-btn-xs" data-vc-action="soltar" data-id="' + escapeHtml(t.id) + '">⏏ Soltar</button>' +
+                  '<button type="button" class="vc-btn-xs vc-btn-xs--danger" data-vc-action="cancelar" data-id="' + escapeHtml(t.id) + '">✕ Cancelar</button>'
+                : (t.status === 'PENDIENTE'
+                    ? '<button type="button" class="vc-btn-xs vc-btn-xs--danger" data-vc-action="cancelar" data-id="' + escapeHtml(t.id) + '">✕ Cancelar</button>'
+                    : '<button type="button" class="vc-btn-xs vc-btn-xs--primary" data-vc-action="reabrir" data-id="' + escapeHtml(t.id) + '">↺ Reabrir</button>'))
+            : '';
+
+        return (
+            '<tr class="vc-row-detail">' +
+                '<td colspan="' + colSpan + '">' +
+                    '<div class="vc-detail-wrap">' +
+                        '<div class="vc-detail-info">' +
+                            '<div><strong>Detalle:</strong> ' + escapeHtml(t.desc || 'Sin descripción adicional.') + '</div>' +
+                            commentsHtml +
+                        '</div>' +
+                        '<div class="vc-detail-controls">' +
+                            closeFormHtml +
+                            replyFormHtml +
+                            (extraAdminBtns ? '<div class="vc-detail-extra">' + extraAdminBtns + '</div>' : '') +
+                        '</div>' +
                     '</div>' +
-                    '<span class="cmd-state-pill ' + st.cls + '">' + st.label + '</span>' +
-                '</div>' +
-                '<h3 class="cmd-insp-title">' + escapeHtml(task.title) + '</h3>' +
-            '</div>' +
-            (actionsHtml ? '<div class="cmd-insp-actions">' + actionsHtml + '</div>' : '') +
-            closeBoxHtml +
-            '<div class="cmd-insp-body">' +
-                '<div class="cmd-info-grid">' +
-                    '<div class="cmd-info-item"><label>Solicitante</label><span>' + escapeHtml(task.solicitante) + '</span></div>' +
-                    '<div class="cmd-info-item"><label>Técnico Asignado</label><span>' + escapeHtml(task.responsable || 'Sin asignar') + '</span></div>' +
-                    '<div class="cmd-info-item"><label>Fuero / Oficina</label><span>' + escapeHtml(task.fuero) + '</span></div>' +
-                    '<div class="cmd-info-item"><label>Equipo</label><span>' + escapeHtml(task.equipo) + '</span></div>' +
-                '</div>' +
-                '<div class="cmd-section">' +
-                    '<div class="cmd-section-title">' + descLabel + '</div>' +
-                    '<div class="cmd-desc-box">' + escapeHtml(descText) + '</div>' +
-                '</div>' +
-                '<div class="cmd-section">' +
-                    '<div class="cmd-section-title">Historial de Comentarios (' + task.comments.length + ')</div>' +
-                    '<div class="cmd-comments-list">' + commentsHtml + '</div>' +
-                '</div>' +
-            '</div>' +
-            replyBoxHtml;
+                '</td>' +
+            '</tr>'
+        );
+    }
+
+    function renderTables() {
+        const container = document.getElementById('visor-compact-workspace');
+        if (!container) return;
+
+        // No destruir el input si el usuario está escribiendo dentro de una fila expandida
+        const activeEl = document.activeElement;
+        if (activeEl && container.contains(activeEl) &&
+            (activeEl.closest('.vc-row-detail') && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA'))) {
+            return;
+        }
+
+        const admin = isAdminUser();
+        const base = getFilteredBaseTasks();
+
+        const totalPendientes = state.tasks.filter(function (t) { return t.status === 'PENDIENTE' || t.status === 'EN_PROCESO'; }).length;
+        const cntPendEl = document.getElementById('vc-cnt-pendientes');
+        const cntTodasEl = document.getElementById('vc-cnt-todas');
+        if (cntPendEl) cntPendEl.textContent = String(totalPendientes);
+        if (cntTodasEl) cntTodasEl.textContent = String(state.tasks.length);
+
+        renderUserStatsCard(base);
+        renderStatsDrawer();
+
+        const pending = base.filter(function (t) { return t.status === 'PENDIENTE' || t.status === 'EN_PROCESO'; });
+        const done = base.filter(function (t) { return t.status === 'CERRADA'; });
+        const cancelled = base.filter(function (t) { return t.status === 'CANCELADA'; });
+
+        // 1. Tabla Pendientes (Nuevas + En Proceso)
+        const lblPend = document.getElementById('vc-lbl-pending-count');
+        if (lblPend) lblPend.textContent = pending.length + (pending.length === 1 ? ' pendiente' : ' pendientes');
+
+        const tbodyPending = document.getElementById('vc-tbody-pending');
+        if (tbodyPending) {
+            if (pending.length === 0) {
+                tbodyPending.innerHTML = '<tr><td colspan="7" class="vc-empty-cell">✔ Sin tareas pendientes para este filtro.</td></tr>';
+            } else {
+                tbodyPending.innerHTML = pending.map(function (t) {
+                    const stPill = t.status === 'PENDIENTE'
+                        ? '<span class="vc-st-pill vc-st--nueva">Nueva</span>'
+                        : '<span class="vc-st-pill vc-st--proceso">En Proceso</span>';
+
+                    const solBtn = (t.solicitante && t.solicitante !== '—')
+                        ? '<button type="button" class="vc-user-link" data-select-user="SOL:' + escapeHtml(t.solicitante) + '">' + escapeHtml(t.solicitante) + '</button>'
+                        : '<span>—</span>';
+
+                    const techCell = t.responsable
+                        ? '<button type="button" class="vc-user-link" data-select-user="TECH:' + escapeHtml(t.responsable) + '">' + escapeHtml(t.responsable) + '</button>'
+                        : '<span class="vc-unassigned">Sin asignar</span>';
+
+                    let acts = '';
+                    if (admin) {
+                        if (t.status === 'PENDIENTE') {
+                            acts += '<button type="button" class="vc-btn-xs vc-btn-xs--primary" data-vc-action="tomar" data-id="' + escapeHtml(t.id) + '">▶ Tomar</button> ';
+                            acts += '<button type="button" class="vc-btn-xs vc-btn-xs--ok" data-vc-action="open-close" data-id="' + escapeHtml(t.id) + '" title="Finalizar tarea">✓</button> ';
+                        } else {
+                            acts += '<button type="button" class="vc-btn-xs vc-btn-xs--ok" data-vc-action="open-close" data-id="' + escapeHtml(t.id) + '">✓ Cerrar</button> ';
+                        }
+                    }
+                    acts += '<button type="button" class="vc-btn-xs" data-vc-action="toggle-expand" data-id="' + escapeHtml(t.id) + '" title="Comentarios / Detalle">💬 ' + t.comments.length + '</button>';
+                    if (t.stock.hasModal) {
+                        acts += ' <button type="button" class="vc-btn-xs" data-vc-action="stock" data-id="' + escapeHtml(t.id) + '" title="Stock asociado">📦 ' + t.stock.count + '</button>';
+                    }
+
+                    const isExpanded = state.expandedId === t.id;
+                    return (
+                        '<tr class="vc-row-main' + (isExpanded ? ' is-expanded' : '') + '" data-row-id="' + escapeHtml(t.id) + '">' +
+                            '<td class="vc-nowrap"><span class="vc-prio-dot vc-p--' + escapeHtml(t.prioridad) + '" title="Prioridad ' + escapeHtml(t.prioridad) + '"></span><span class="vc-id-tag">#' + escapeHtml(t.id) + '</span></td>' +
+                            '<td>' + stPill + '</td>' +
+                            '<td><div class="vc-t-title">' + escapeHtml(t.title) + '</div><div class="vc-t-sub">💻 ' + escapeHtml(t.equipo) + ' · ' + escapeHtml(t.tipo) + '</div></td>' +
+                            '<td>' + solBtn + '<div class="vc-t-sub">' + escapeHtml(t.fuero) + '</div></td>' +
+                            '<td>' + techCell + '</td>' +
+                            '<td class="vc-nowrap vc-muted">' + escapeHtml(t.fecha) + '</td>' +
+                            '<td class="vc-actions-cell">' + acts + '</td>' +
+                        '</tr>' +
+                        (isExpanded ? buildDetailRowHtml(t, 7) : '')
+                    );
+                }).join('');
+            }
+        }
+
+        // 2. Tabla Terminadas (plegable)
+        const showDone = state.doneOpen || state.scope === 'TODAS' || !!state.selectedUser;
+        const lblDone = document.getElementById('vc-lbl-done-count');
+        const wrapDone = document.getElementById('vc-wrap-done');
+        if (lblDone) lblDone.textContent = done.length + (done.length === 1 ? ' terminada ' : ' terminadas ') + (showDone ? '▾' : '▸');
+        if (wrapDone) wrapDone.style.display = showDone ? 'block' : 'none';
+
+        const tbodyDone = document.getElementById('vc-tbody-done');
+        if (tbodyDone && showDone) {
+            if (done.length === 0) {
+                tbodyDone.innerHTML = '<tr><td colspan="7" class="vc-empty-cell">Sin tareas terminadas para este filtro.</td></tr>';
+            } else {
+                tbodyDone.innerHTML = done.map(function (t) {
+                    const isExpanded = state.expandedId === t.id;
+                    const solBtn = (t.solicitante && t.solicitante !== '—')
+                        ? '<button type="button" class="vc-user-link" data-select-user="SOL:' + escapeHtml(t.solicitante) + '">' + escapeHtml(t.solicitante) + '</button>'
+                        : '<span>—</span>';
+                    const techBtn = t.responsable
+                        ? '<button type="button" class="vc-user-link" data-select-user="TECH:' + escapeHtml(t.responsable) + '">' + escapeHtml(t.responsable) + '</button>'
+                        : '<span class="vc-muted">—</span>';
+
+                    let infoBtns = '<button type="button" class="vc-btn-xs" data-vc-action="toggle-expand" data-id="' + escapeHtml(t.id) + '">💬 ' + t.comments.length + '</button>';
+                    if (t.stock.hasModal) {
+                        infoBtns += ' <button type="button" class="vc-btn-xs" data-vc-action="stock" data-id="' + escapeHtml(t.id) + '">📦 ' + t.stock.count + '</button>';
+                    }
+
+                    return (
+                        '<tr class="vc-row-main' + (isExpanded ? ' is-expanded' : '') + '" data-row-id="' + escapeHtml(t.id) + '">' +
+                            '<td class="vc-nowrap"><span class="vc-id-tag">#' + escapeHtml(t.id) + '</span></td>' +
+                            '<td><div class="vc-t-title">' + escapeHtml(t.title) + '</div>' + (t.desc ? '<div class="vc-t-sub">✔ ' + escapeHtml(t.desc) + '</div>' : '') + '</td>' +
+                            '<td>' + solBtn + '<div class="vc-t-sub">' + escapeHtml(t.fuero) + '</div></td>' +
+                            '<td class="vc-nowrap">💻 ' + escapeHtml(t.equipo) + '</td>' +
+                            '<td>' + techBtn + '</td>' +
+                            '<td class="vc-nowrap vc-done-date">' + escapeHtml(t.fecha) + '</td>' +
+                            '<td class="vc-actions-cell">' + infoBtns + '</td>' +
+                        '</tr>' +
+                        (isExpanded ? buildDetailRowHtml(t, 7) : '')
+                    );
+                }).join('');
+            }
+        }
+
+        // 3. Tabla Canceladas (solo visible si hay tareas canceladas)
+        const secCancel = document.getElementById('vc-sec-cancelled');
+        const lblCancel = document.getElementById('vc-lbl-cancelled-count');
+        const wrapCancel = document.getElementById('vc-wrap-cancelled');
+        const tbodyCancel = document.getElementById('vc-tbody-cancelled');
+        if (secCancel) {
+            secCancel.style.display = cancelled.length > 0 ? 'block' : 'none';
+            if (cancelled.length > 0) {
+                const showCancel = state.cancelledOpen || !!state.selectedUser;
+                if (lblCancel) lblCancel.textContent = cancelled.length + ' canceladas ' + (showCancel ? '▾' : '▸');
+                if (wrapCancel) wrapCancel.style.display = showCancel ? 'block' : 'none';
+                if (tbodyCancel && showCancel) {
+                    tbodyCancel.innerHTML = cancelled.map(function (t) {
+                        const isExpanded = state.expandedId === t.id;
+                        return (
+                            '<tr class="vc-row-main' + (isExpanded ? ' is-expanded' : '') + '" data-row-id="' + escapeHtml(t.id) + '">' +
+                                '<td class="vc-nowrap"><span class="vc-id-tag">#' + escapeHtml(t.id) + '</span></td>' +
+                                '<td><div class="vc-t-title">' + escapeHtml(t.title) + '</div>' + (t.desc ? '<div class="vc-t-sub">✕ ' + escapeHtml(t.desc) + '</div>' : '') + '</td>' +
+                                '<td class="vc-nowrap">💻 ' + escapeHtml(t.equipo) + '</td>' +
+                                '<td class="vc-nowrap vc-muted">' + escapeHtml(t.fecha) + '</td>' +
+                                '<td class="vc-actions-cell"><button type="button" class="vc-btn-xs" data-vc-action="toggle-expand" data-id="' + escapeHtml(t.id) + '">Detalle</button></td>' +
+                            '</tr>' +
+                            (isExpanded ? buildDetailRowHtml(t, 5) : '')
+                        );
+                    }).join('');
+                }
+            }
+        }
+    }
+
+    function selectUser(val) {
+        state.selectedUser = val || '';
+        const sel = document.getElementById('vc-user-select');
+        if (sel) sel.value = state.selectedUser;
+        if (state.selectedUser) {
+            state.doneOpen = true;
+        }
+        renderTables();
     }
 
     function syncFromDom() {
         state.tasks = extractTasksFromKanban();
-        updateTabCounts();
-        renderList();
+        populateUserDropdown();
+        renderTables();
     }
 
     function scheduleSync() {
@@ -474,17 +568,15 @@
     }
 
     function applyLayoutMode(mode) {
-        const workspace = document.getElementById('cmd-workspace');
+        const workspace = document.getElementById('visor-compact-workspace');
         const board = document.getElementById('kanban-board');
         const toggleBtn = document.getElementById('btn-toggle-visor-mode');
         if (!workspace || !board) return;
 
-        state.mode = mode === 'kanban' ? 'kanban' : 'cmd';
-        try {
-            localStorage.setItem(STORAGE_VIEW_KEY, state.mode);
-        } catch (_) {}
+        state.mode = mode === 'kanban' ? 'kanban' : 'compact';
+        try { localStorage.setItem(STORAGE_VIEW_KEY, state.mode); } catch (_) {}
 
-        if (state.mode === 'cmd') {
+        if (state.mode === 'compact') {
             workspace.classList.remove('is-hidden');
             board.classList.add('is-hidden-by-cmd');
             if (toggleBtn) {
@@ -496,94 +588,92 @@
             workspace.classList.add('is-hidden');
             board.classList.remove('is-hidden-by-cmd');
             if (toggleBtn) {
-                toggleBtn.innerHTML = '⚡ Vista Comando';
-                toggleBtn.title = 'Volver al Centro de Comando (Bandeja + Inspector)';
+                toggleBtn.innerHTML = '⚡ Vista Compacta';
+                toggleBtn.title = 'Volver a la vista compacta de pendientes y estadísticas';
             }
         }
     }
 
     function bindEvents() {
-        const workspace = document.getElementById('cmd-workspace');
-        if (!workspace) return;
+        const ws = document.getElementById('visor-compact-workspace');
+        if (!ws) return;
 
-        // Tabs de estado
-        const tabsContainer = document.getElementById('cmd-status-tabs');
-        if (tabsContainer) {
-            tabsContainer.addEventListener('click', function (e) {
-                const btn = e.target.closest('.cmd-stab[data-tab]');
-                if (!btn) return;
-                const tab = btn.getAttribute('data-tab');
-                if (!tab) return;
-                state.tab = tab;
-                state.closeDraftOpen = false;
-                tabsContainer.querySelectorAll('.cmd-stab').forEach(function (b) {
-                    b.classList.toggle('is-active', b === btn);
+        // Scope buttons (Pendientes Hoy / Todas) & Ranking toggle
+        ws.addEventListener('click', function (e) {
+            const scopeBtn = e.target.closest('[data-vc-scope]');
+            if (scopeBtn) {
+                const sc = scopeBtn.getAttribute('data-vc-scope');
+                state.scope = sc;
+                state.doneOpen = (sc === 'TODAS');
+                ws.querySelectorAll('[data-vc-scope]').forEach(function (b) {
+                    b.classList.toggle('is-active', b === scopeBtn);
                 });
-                renderList();
-            });
-        }
+                renderTables();
+                return;
+            }
 
-        // Búsqueda instantánea
-        const searchInput = document.getElementById('cmd-quick-search');
-        if (searchInput) {
-            searchInput.addEventListener('input', function () {
-                state.query = searchInput.value || '';
-                renderList();
-            });
-        }
+            if (e.target.closest('[data-vc-toggle-ranking]')) {
+                state.statsDrawerOpen = !state.statsDrawerOpen;
+                const btn = document.getElementById('vc-btn-ranking');
+                if (btn) btn.classList.toggle('is-active', state.statsDrawerOpen);
+                renderStatsDrawer();
+                return;
+            }
 
-        // Selección de fila en la bandeja
-        const listEl = document.getElementById('cmd-task-list');
-        if (listEl) {
-            listEl.addEventListener('click', function (e) {
-                const row = e.target.closest('.cmd-task-row[data-task-id]');
-                if (!row) return;
-                const id = row.getAttribute('data-task-id');
-                if (id && id !== state.selectedId) {
-                    state.selectedId = id;
-                    state.closeDraftOpen = false;
-                    listEl.querySelectorAll('.cmd-task-row').forEach(function (r) {
-                        r.classList.toggle('is-selected', r.getAttribute('data-task-id') === id);
+            if (e.target.closest('#vc-head-done')) {
+                if (state.scope === 'TODAS') {
+                    state.scope = 'PENDIENTES';
+                    ws.querySelectorAll('[data-vc-scope]').forEach(function (b) {
+                        b.classList.toggle('is-active', b.getAttribute('data-vc-scope') === 'PENDIENTES');
                     });
-                    renderInspector();
+                    state.doneOpen = false;
+                } else {
+                    state.doneOpen = !state.doneOpen;
                 }
-            });
-            listEl.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    const row = e.target.closest('.cmd-task-row[data-task-id]');
-                    if (row) {
-                        e.preventDefault();
-                        row.click();
-                    }
-                }
-            });
-        }
+                renderTables();
+                return;
+            }
 
-        // Acciones del Panel Inspector
-        const inspector = document.getElementById('cmd-inspector');
-        if (inspector) {
-            inspector.addEventListener('click', function (e) {
-                const btn = e.target.closest('[data-cmd-action]');
-                if (!btn) return;
-                const action = btn.getAttribute('data-cmd-action');
-                const id = btn.getAttribute('data-id');
+            if (e.target.closest('#vc-head-cancelled')) {
+                state.cancelledOpen = !state.cancelledOpen;
+                renderTables();
+                return;
+            }
 
-                if (action === 'tomar' && id) {
+            // Selección rápida de usuario/técnico desde nombre o ranking
+            const userTrigger = e.target.closest('[data-select-user]');
+            if (userTrigger) {
+                e.stopPropagation();
+                selectUser(userTrigger.getAttribute('data-select-user'));
+                return;
+            }
+
+            // Acciones en botones
+            const actBtn = e.target.closest('[data-vc-action]');
+            if (actBtn) {
+                e.stopPropagation();
+                const action = actBtn.getAttribute('data-vc-action');
+                const id = actBtn.getAttribute('data-id');
+
+                if (action === 'clear-user') {
+                    selectUser('');
+                } else if (action === 'tomar' && id) {
                     postToEndpoint('/admin/tareas/' + id + '/tomar', { origen: 'visor' });
                 } else if (action === 'soltar' && id) {
                     postToEndpoint('/admin/tareas/' + id + '/soltar', { origen: 'visor' });
-                } else if (action === 'toggle-close') {
-                    state.closeDraftOpen = !state.closeDraftOpen;
-                    inspector.removeAttribute('data-rendered-id');
-                    renderInspector();
-                    if (state.closeDraftOpen) {
-                        const input = inspector.querySelector('.cmd-close-inline input');
-                        if (input) input.focus();
-                    }
-                } else if (action === 'cancel-close-draft') {
-                    state.closeDraftOpen = false;
-                    inspector.removeAttribute('data-rendered-id');
-                    renderInspector();
+                } else if (action === 'open-close' && id) {
+                    state.expandedId = id;
+                    state.closeDraftId = (state.closeDraftId === id) ? null : id;
+                    renderTables();
+                    const inp = ws.querySelector('.vc-inline-form--close input');
+                    if (inp) inp.focus();
+                } else if (action === 'cancel-close') {
+                    state.closeDraftId = null;
+                    renderTables();
+                } else if (action === 'toggle-expand' && id) {
+                    state.expandedId = (state.expandedId === id) ? null : id;
+                    if (state.expandedId !== id) state.closeDraftId = null;
+                    renderTables();
                 } else if (action === 'cancelar' && id) {
                     const motivo = window.prompt('Motivo de cancelación de la tarea #' + id + ' (opcional):', '');
                     if (motivo === null) return;
@@ -600,45 +690,71 @@
                     });
                 } else if (action === 'stock' && id) {
                     const modal = document.getElementById('stock-modal-visor-' + id);
-                    if (modal && typeof modal.showModal === 'function') {
-                        modal.showModal();
-                    }
+                    if (modal && typeof modal.showModal === 'function') modal.showModal();
                 }
-            });
+                return;
+            }
 
-            inspector.addEventListener('submit', function (e) {
-                const closeForm = e.target.closest('form[data-cmd-close-form]');
-                if (closeForm) {
-                    e.preventDefault();
-                    const id = closeForm.getAttribute('data-cmd-close-form');
-                    const nota = closeForm.querySelector('input[name="observacionesCierre"]')?.value || '';
-                    postToEndpoint('/admin/tareas/' + id + '/estado', {
-                        origen: 'visor',
-                        estado: 'CERRADA',
-                        observacionesCierre: nota
-                    });
-                    return;
-                }
+            // Clic en la fila principal para expandir/plegar detalle
+            const mainRow = e.target.closest('tr.vc-row-main[data-row-id]');
+            if (mainRow) {
+                const id = mainRow.getAttribute('data-row-id');
+                state.expandedId = (state.expandedId === id) ? null : id;
+                if (state.expandedId !== id) state.closeDraftId = null;
+                renderTables();
+            }
+        });
 
-                const commentForm = e.target.closest('form[data-cmd-comment-form]');
-                if (commentForm) {
-                    e.preventDefault();
-                    const id = commentForm.getAttribute('data-cmd-comment-form');
-                    const txt = (commentForm.querySelector('input[name="comentario"]')?.value || '').trim();
-                    if (!txt) return;
-                    postToEndpoint('/admin/tareas/' + id + '/comentarios', {
-                        origen: 'visor',
-                        comentario: txt
-                    });
-                }
+        // Submit de formularios inline (comentario y cierre)
+        ws.addEventListener('submit', function (e) {
+            const closeForm = e.target.closest('form[data-vc-close-form]');
+            if (closeForm) {
+                e.preventDefault();
+                const id = closeForm.getAttribute('data-vc-close-form');
+                const nota = closeForm.querySelector('input[name="observacionesCierre"]')?.value || '';
+                postToEndpoint('/admin/tareas/' + id + '/estado', {
+                    origen: 'visor',
+                    estado: 'CERRADA',
+                    observacionesCierre: nota
+                });
+                return;
+            }
+
+            const commentForm = e.target.closest('form[data-vc-comment-form]');
+            if (commentForm) {
+                e.preventDefault();
+                const id = commentForm.getAttribute('data-vc-comment-form');
+                const txt = (commentForm.querySelector('input[name="comentario"]')?.value || '').trim();
+                if (!txt) return;
+                postToEndpoint('/admin/tareas/' + id + '/comentarios', {
+                    origen: 'visor',
+                    comentario: txt
+                });
+            }
+        });
+
+        // Desplegable de usuario/técnico
+        const userSelect = document.getElementById('vc-user-select');
+        if (userSelect) {
+            userSelect.addEventListener('change', function () {
+                selectUser(userSelect.value);
             });
         }
 
-        // Botón para alternar Vista Comando / Vista Kanban
+        // Búsqueda instantánea
+        const searchInput = document.getElementById('vc-quick-search');
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                state.query = searchInput.value || '';
+                renderTables();
+            });
+        }
+
+        // Toggle Vista Compacta / Vista Kanban
         const toggleBtn = document.getElementById('btn-toggle-visor-mode');
         if (toggleBtn) {
             toggleBtn.addEventListener('click', function () {
-                applyLayoutMode(state.mode === 'cmd' ? 'kanban' : 'cmd');
+                applyLayoutMode(state.mode === 'compact' ? 'kanban' : 'compact');
             });
         }
     }
@@ -646,11 +762,8 @@
     function startObserver() {
         const board = document.getElementById('kanban-board');
         if (!board || typeof MutationObserver === 'undefined') return;
-
         observer = new MutationObserver(function () {
-            if (state.mode === 'cmd') {
-                scheduleSync();
-            }
+            if (state.mode === 'compact') scheduleSync();
         });
         observer.observe(board, {
             childList: true,
@@ -661,18 +774,16 @@
     }
 
     function init() {
-        if (!document.getElementById('cmd-workspace') || !document.getElementById('kanban-board')) {
+        if (!document.getElementById('visor-compact-workspace') || !document.getElementById('kanban-board')) {
             return;
         }
         bindEvents();
         startObserver();
 
-        let savedMode = 'cmd';
+        let savedMode = 'compact';
         try {
             const stored = localStorage.getItem(STORAGE_VIEW_KEY);
-            if (stored === 'kanban' || stored === 'cmd') {
-                savedMode = stored;
-            }
+            if (stored === 'kanban' || stored === 'compact') savedMode = stored;
         } catch (_) {}
 
         applyLayoutMode(savedMode);
