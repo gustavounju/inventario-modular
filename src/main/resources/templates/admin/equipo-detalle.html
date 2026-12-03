@@ -483,7 +483,7 @@
 											th:value="${u.nombre}"
 											th:attr="data-fuero=${u.fuero}"
 											th:selected="${equipo.ubicacion != null and equipo.ubicacion == u.nombre}"
-											th:text="${u.nombre + (u.fuero != null and !#strings.isEmpty(u.fuero) ? ' (' + u.fuero + ')' : '')}">
+											th:text="${u.nombre + (u.piso != null and !#strings.isEmpty(u.piso) ? ' — Piso: ' + u.piso : '') + ' (' + u.codigo + ')'}">
 									</option>
 								</select>
 							</label>
@@ -1231,7 +1231,7 @@
 										<select th:field="*{ubicacion}">
 											<option value="">Sin ubicación</option>
 											<option th:each="ubicacion : ${ubicacionesActivas}" th:value="${ubicacion.nombre}"
-													th:text="${ubicacion.nombre + ' (' + ubicacion.codigo + ')'}">Oficina Informatica</option>
+													th:text="${ubicacion.nombre + (ubicacion.piso != null and !#strings.isEmpty(ubicacion.piso) ? ' — Piso: ' + ubicacion.piso : '') + ' (' + ubicacion.codigo + ')'}">Oficina Informatica</option>
 										</select>
 									</label>
 								</div>
@@ -1288,7 +1288,7 @@
 								<select th:field="*{ubicacion}">
 									<option value="">Sin ubicacion</option>
 									<option th:each="ubicacion : ${ubicacionesActivas}" th:value="${ubicacion.nombre}"
-											th:text="${ubicacion.nombre + ' (' + ubicacion.codigo + ')'}">Oficina Informatica</option>
+											th:text="${ubicacion.nombre + (ubicacion.piso != null and !#strings.isEmpty(ubicacion.piso) ? ' — Piso: ' + ubicacion.piso : '') + ' (' + ubicacion.codigo + ')'}">Oficina Informatica</option>
 								</select>
 								<small class="field-error" th:if="${#fields.hasErrors('ubicacion')}" th:errors="*{ubicacion}">Error</small>
 							</label>
