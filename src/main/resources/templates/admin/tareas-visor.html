@@ -122,12 +122,14 @@
 
 				<button type="button" id="btn-toggle-rendimiento" class="kbtn kbtn--secondary" onclick="toggleRendimientoVisor()" title="Mostrar u ocultar el panel de Rendimiento Técnico">📊 Rendimiento</button>
 
-				<button type="button" id="btn-toggle-visor-mode" class="kbtn kbtn--secondary" title="Cambiar temporalmente al tablero clásico de 4 columnas">📋 Vista Kanban</button>
-
 				<!-- Menú desplegable compacto de Herramientas -->
-				<details class="visor-tools-dd" id="dd-visor-tools" th:if="${puedeEditarTareas or esAdministrador}">
+				<details class="visor-tools-dd" id="dd-visor-tools">
 					<summary class="kbtn kbtn--secondary visor-tools-summary">⚙️ Herramientas ▾</summary>
 					<div class="visor-tools-menu">
+						<button type="button" id="btn-toggle-visor-mode" class="visor-tools-item" onclick="document.getElementById('dd-visor-tools').removeAttribute('open')" title="Cambiar temporalmente al tablero clásico de 4 columnas">
+							<span>📋</span><span>Cambiar a Vista Kanban</span>
+						</button>
+						<div class="visor-tools-divider" th:if="${puedeEditarTareas or esAdministrador}"></div>
 						<button type="button" class="visor-tools-item" onclick="document.getElementById('dd-visor-tools').removeAttribute('open'); sincronizarActiveDirectoryManual(this)" th:if="${puedeEditarTareas}" title="Sincronizar Fueros y Solicitantes desde Active Directory a demanda">
 							<span>🔄</span><span>Sincronizar Active Directory</span>
 						</button>
@@ -162,49 +164,35 @@
 				</div>
 			</div>
 
-			<!-- 4 Indicadores Operativos Claros (sin ambigüedades ni repeticiones) -->
+			<!-- 4 Indicadores Operativos Compactos en 1 sola línea -->
 			<div class="rend-kpi-grid">
 				<div class="rend-kpi-card is-done">
-					<div class="rend-kpi-top">
-						<span class="rend-kpi-label">🟢 Resueltas (período)</span>
-					</div>
+					<span class="rend-kpi-label">🟢 Resueltas</span>
 					<strong class="rend-kpi-value" id="rend-kpi-resueltas"
 						th:text="${estadisticasRendimiento != null ? estadisticasRendimiento.totalRealizadas : 0}">0</strong>
-					<span class="rend-kpi-sub">Cerradas en el rango elegido</span>
 				</div>
 
 				<div class="rend-kpi-card is-progress electoral-chip" data-pending="true" title="Clic para filtrar tareas activas en el tablero">
-					<div class="rend-kpi-top">
-						<span class="rend-kpi-label">🔵 En Proceso</span>
-					</div>
+					<span class="rend-kpi-label">🔵 En Proceso</span>
 					<strong class="rend-kpi-value" id="rend-kpi-en-proceso"
 						th:text="${estadisticasRendimiento != null and estadisticasRendimiento.pendientesDetalle != null ? estadisticasRendimiento.pendientesDetalle.enProceso : 0}">0</strong>
-					<span class="rend-kpi-sub">Asignadas a un técnico</span>
 				</div>
 
 				<div class="rend-kpi-card is-new electoral-chip" data-pending="true" title="Clic para filtrar tareas activas en el tablero">
-					<div class="rend-kpi-top">
-						<span class="rend-kpi-label">🟠 Sin Asignar</span>
-					</div>
+					<span class="rend-kpi-label">🟠 Sin Asignar</span>
 					<strong class="rend-kpi-value" id="rend-kpi-sin-asignar"
 						th:text="${estadisticasRendimiento != null and estadisticasRendimiento.pendientesDetalle != null ? estadisticasRendimiento.pendientesDetalle.sinAsignar : (estadisticasRendimiento != null ? estadisticasRendimiento.totalPendientes : 0)}">0</strong>
-					<span class="rend-kpi-sub">Nuevas esperando técnico</span>
 				</div>
 
 				<div class="rend-kpi-card is-tel" id="electoral-telefonia-bar"
 					th:title="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? 'Operador(a): ' + estadisticasRendimiento.telefonista.operadorNombre : 'Tareas creadas por Mesa de Entrada'}">
-					<div class="rend-kpi-top">
-						<span class="rend-kpi-label">🎧 Mesa de Entrada</span>
-					</div>
-					<div class="rend-tel-row">
-						<strong class="rend-tel-name" id="electoral-telefonia-operator"
-							th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.operadorNombre : 'Telefonista'}">Telefonista</strong>
-					</div>
-					<div class="rend-tel-stats">
-						<span>Período: <strong id="electoral-tel-periodo" th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.ingresadasPeriodo : 0}">0</strong></span>
-						<span>· Hoy: <strong id="electoral-tel-hoy" th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.ingresadasHoy : 0}">0</strong></span>
-						<span>· Hist.: <strong id="electoral-tel-total" th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.ingresadasTotal : 0}">0</strong></span>
-					</div>
+					<span class="rend-kpi-label">🎧 <strong class="rend-tel-name" id="electoral-telefonia-operator"
+						th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.operadorNombre : 'Mesa Entrada'}">Mesa Entrada</strong></span>
+					<span class="rend-tel-stats">
+						<span>P:<strong id="electoral-tel-periodo" th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.ingresadasPeriodo : 0}">0</strong></span>
+						<span>· H:<strong id="electoral-tel-hoy" th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.ingresadasHoy : 0}">0</strong></span>
+						<span>· T:<strong id="electoral-tel-total" th:text="${estadisticasRendimiento != null and estadisticasRendimiento.telefonista != null ? estadisticasRendimiento.telefonista.ingresadasTotal : 0}">0</strong></span>
+					</span>
 				</div>
 			</div>
 
@@ -252,7 +240,7 @@
 						<span class="vc-n" id="vc-cnt-todas">0</span>
 					</button>
 					<button type="button" class="vc-kpi-chip" id="vc-btn-ranking" data-vc-toggle-ranking="true">
-						<span>📊 Ranking Usuarios / Técnicos</span>
+						<span>👥 Por Usuario</span>
 					</button>
 				</div>
 

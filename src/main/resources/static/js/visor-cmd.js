@@ -580,7 +580,7 @@
             workspace.classList.remove('is-hidden');
             board.classList.add('is-hidden-by-cmd');
             if (toggleBtn) {
-                toggleBtn.innerHTML = '📋 Vista Kanban';
+                toggleBtn.innerHTML = '<span>📋</span><span>Cambiar a Vista Kanban</span>';
                 toggleBtn.title = 'Cambiar temporalmente al tablero clásico de 4 columnas';
             }
             syncFromDom();
@@ -588,7 +588,7 @@
             workspace.classList.add('is-hidden');
             board.classList.remove('is-hidden-by-cmd');
             if (toggleBtn) {
-                toggleBtn.innerHTML = '⚡ Vista Compacta';
+                toggleBtn.innerHTML = '<span>⚡</span><span>Volver a Vista Compacta</span>';
                 toggleBtn.title = 'Volver a la vista compacta de pendientes y estadísticas';
             }
         }
