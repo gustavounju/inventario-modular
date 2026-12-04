@@ -3,7 +3,7 @@
 - **Estado:** IMPLEMENTADO *(Verificado con tests `*ActiveDirectory*,*Tarea*`)*
 - **Fecha:** 2026-12-04
 - **Módulos afectados:** `security` (`ActiveDirectoryDomainService`), `tareas` (`TareaTecnicaService`), `movil` (`movil-tareas.js`)
-- **ADRs / Docs relacionados:** `CONTEXT.md`, `SPEC-006`, `SPEC-008`
+- **ADRs / Docs relacionados:** `ADR-004`, `ADR-010`, `CONTEXT.md`, `SPEC-006`, `SPEC-008`
 - **Requiere migración Flyway:** No
 
 ---
