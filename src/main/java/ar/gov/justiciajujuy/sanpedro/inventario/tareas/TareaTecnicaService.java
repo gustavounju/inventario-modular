@@ -945,7 +945,8 @@ public class TareaTecnicaService {
 			if (TipoTareaTecnica.esSolicitanteInternoSistemas(tarea.getSolicitanteUsername())) {
 				solicitanteFuero = TipoTareaTecnica.SOLICITANTE_SISTEMAS_FUERO;
 			} else {
-				String fueroAd = activeDirectoryDomainService.obtenerFueroDeUsuario(tarea.getSolicitanteUsername());
+				// Solo lectura de caché en memoria: evita N+1 llamadas LDAP al listar cientos de tareas en producción.
+				String fueroAd = activeDirectoryDomainService.obtenerFueroDeUsuarioEnCache(tarea.getSolicitanteUsername());
 				if (StringUtils.hasText(fueroAd)) {
 					solicitanteFuero = fueroAd;
 				}

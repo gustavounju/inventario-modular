@@ -49,11 +49,19 @@
         return node;
     }
     async function request(path, method = 'GET', data) {
-        const response = await fetch(base + path, {
-            method, credentials: 'same-origin', cache: 'no-store',
-            headers: { Accept: 'application/json', ...(method !== 'GET' ? { [csrfHeader]: csrf, 'Content-Type': 'application/json' } : {}) },
-            ...(data !== undefined ? { body: JSON.stringify(data) } : {}), signal: AbortSignal.timeout(15000)
-        });
+        let response;
+        try {
+            response = await fetch(base + path, {
+                method, credentials: 'same-origin', cache: 'no-store',
+                headers: { Accept: 'application/json', ...(method !== 'GET' ? { [csrfHeader]: csrf, 'Content-Type': 'application/json' } : {}) },
+                ...(data !== undefined ? { body: JSON.stringify(data) } : {}), signal: AbortSignal.timeout(30000)
+            });
+        } catch (err) {
+            if (err && (err.name === 'TimeoutError' || /timed out/i.test(err.message || ''))) {
+                throw new Error('El servidor tardó demasiado en responder. Reintente en unos segundos.');
+            }
+            throw err;
+        }
         if (response.status === 401 || response.redirected) {
             stopped = true;
             location.assign(base + 'movil/login');
@@ -185,7 +193,7 @@
         const name = user.nombreVisible || user.username || '';
         const username = user.username ? ' (' + user.username + ')' : '';
         const fuero = user.fuero ? ' - ' + user.fuero : '';
-        const source = user.fuente ? ' · ' + user.fuente : '';
+        const source = user.fuente ? ' Â· ' + user.fuente : '';
         return name + username + fuero + source;
     }
     function rememberAssignee(user) {
@@ -205,17 +213,17 @@
         const input = $('responsable-search').value.trim();
         if (!input) {
             form.elements.responsable.value = '';
-            $('responsable-help').textContent = 'Sin técnico asignado: sonará en todos los celulares de técnicos y administradores.';
+            $('responsable-help').textContent = 'Sin tÃ©cnico asignado: sonarÃ¡ en todos los celulares de tÃ©cnicos y administradores.';
             return true;
         }
         const match = assigneeOptions.get(input.toLocaleLowerCase());
         if (match) {
             setAssignee(match, assigneeLabel(match));
-            $('responsable-help').textContent = 'Técnico seleccionado para aviso dirigido.';
+            $('responsable-help').textContent = 'TÃ©cnico seleccionado para aviso dirigido.';
             return true;
         }
         form.elements.responsable.value = input.slice(0, 120);
-        $('responsable-help').textContent = 'Responsable cargado manualmente. Se enviará aviso dirigido a ese usuario.';
+        $('responsable-help').textContent = 'Responsable cargado manualmente. Se enviarÃ¡ aviso dirigido a ese usuario.';
         return true;
     }
     function syncApplicantFromInput() {
@@ -261,7 +269,7 @@
 
                     const metaSpan = document.createElement('span');
                     metaSpan.className = 'autocomplete-item-meta';
-                    const fueroText = user.fuero && user.fuero !== 'Sin fuero informado' ? ' · ' + user.fuero : '';
+                    const fueroText = user.fuero && user.fuero !== 'Sin fuero informado' ? ' Â· ' + user.fuero : '';
                     metaSpan.textContent = (user.username || '') + fueroText;
 
                     item.append(nameSpan, metaSpan);
@@ -297,12 +305,12 @@
                 options.append(option);
             }
             if (result.usuarios?.length) {
-                $('responsable-help').textContent = result.usuarios.length + ' responsables disponibles. Deje vacío para aviso general.';
+                $('responsable-help').textContent = result.usuarios.length + ' responsables disponibles. Deje vacÃ­o para aviso general.';
             } else {
-                $('responsable-help').textContent = result.mensaje || 'Sin coincidencias; puede dejarlo vacío o escribir un usuario.';
+                $('responsable-help').textContent = result.mensaje || 'Sin coincidencias; puede dejarlo vacÃ­o o escribir un usuario.';
             }
         } catch {
-            $('responsable-help').textContent = 'No se pudo consultar responsables; puede dejarlo vacío o escribir un usuario.';
+            $('responsable-help').textContent = 'No se pudo consultar responsables; puede dejarlo vacÃ­o o escribir un usuario.';
         }
     }
     function renderStockOptions() {
@@ -460,7 +468,7 @@
             if ($('movil-alistamiento-box')) $('movil-alistamiento-box').style.display = val === 'ALISTAMIENTO' ? 'block' : 'none';
             if ($('solicitante-search')) $('solicitante-search').required = !esInterno;
             if (val === 'ALISTAMIENTO' && !form.elements.descripcion.value) {
-                form.elements.descripcion.value = 'Montaje, ensamblado e instalación de equipo nuevo en taller';
+                form.elements.descripcion.value = 'Montaje, ensamblado e instalaciÃ³n de equipo nuevo en taller';
             }
         };
         if (tipoSelect) {
@@ -509,8 +517,8 @@
                 if (!data.solicitanteUsername) throw new Error('Seleccione el usuario solicitante de Active Directory.');
             } else {
                 data.solicitanteUsername = null;
-                data.solicitanteNombre = 'Taller de Informática';
-                data.solicitanteFuero = 'Taller de Informática';
+                data.solicitanteNombre = 'Taller de InformÃ¡tica';
+                data.solicitanteFuero = 'Taller de InformÃ¡tica';
             }
             // En movil el tecnico o telefonista carga el problema; el titulo queda derivado para cumplir el contrato API.
             data.titulo = titleFromProblem(data.descripcion);

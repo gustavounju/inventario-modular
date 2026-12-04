@@ -40,6 +40,7 @@ public class ActiveDirectoryDomainService {
 	private static final long CIRCUIT_BREAKER_COOLDOWN_MS = 5_000L;
 	private static final long LISTAR_TAREAS_CACHE_TTL_MS = 3_600_000L; // 1 hora de cache para proteger Active Directory
 	private static final long LISTAR_FUEROS_AD_CACHE_TTL_MS = 4 * 3_600_000L; // 4 horas de cache para OUs/Fueros
+	private static final String SIN_FUERO_SENTINEL = "";
 
 	private final ActiveDirectoryProperties properties;
 	private final LdapOperations ldapOperations;
@@ -368,6 +369,10 @@ public class ActiveDirectoryDomainService {
 		if (!config.enabled()) {
 			return false;
 		}
+		String cleanKey = normalizeUsernameKey(username);
+		if (nombreVisibleCache.containsKey(cleanKey)) {
+			return true;
+		}
 		if (operations == null) {
 			throw new IllegalStateException("No hay cliente LDAP de lectura configurado.");
 		}
@@ -397,13 +402,26 @@ public class ActiveDirectoryDomainService {
 			"EQUIPOS", "USUARIOS", "PODJUDSP", "COMPUTERS", "DOMAIN CONTROLLERS", "SYSTEM", "BUILTIN"
 	);
 
+	/**
+	 * Consulta únicamente el caché en memoria sin disparar consultas LDAP por red.
+	 * Evita tormentas N+1 de LDAP al serializar listados completos de tareas en producción.
+	 */
+	public String obtenerFueroDeUsuarioEnCache(String username) {
+		if (!StringUtils.hasText(username)) {
+			return null;
+		}
+		String cached = fueroUsuarioCache.get(normalizeUsernameKey(username));
+		return StringUtils.hasText(cached) ? cached : null;
+	}
+
 	public String obtenerFueroDeUsuario(String username) {
 		if (!StringUtils.hasText(username)) {
 			return null;
 		}
 		String clean = normalizeUsernameKey(username);
 		if (fueroUsuarioCache.containsKey(clean)) {
-			return fueroUsuarioCache.get(clean);
+			String cached = fueroUsuarioCache.get(clean);
+			return StringUtils.hasText(cached) ? cached : null;
 		}
 
 		LdapRuntimeConfig config = currentConfig();
@@ -440,6 +458,7 @@ public class ActiveDirectoryDomainService {
 					controls,
 					(AttributesMapper<UsuarioDominio>) attrs -> toUsuarioDominio(attrs, config));
 			if (results.isEmpty()) {
+				fueroUsuarioCache.put(clean, SIN_FUERO_SENTINEL);
 				return null;
 			}
 			cacheUsuarios(results);
@@ -448,6 +467,7 @@ public class ActiveDirectoryDomainService {
 				fueroUsuarioCache.put(clean, fuero);
 				return fuero;
 			}
+			fueroUsuarioCache.put(clean, SIN_FUERO_SENTINEL);
 			return null;
 		} catch (RuntimeException exception) {
 			if (runtimeLdapClientFactory != null) {
