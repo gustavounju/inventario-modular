@@ -3054,3 +3054,946 @@ tr.vc-row-detail td {
 		max-width: none;
 	}
 }
+
+/* ============================================================================
+   REDISEÑO INSTITUCIONAL DE ALTO CONTRASTE — VISOR DE TAREAS TÉCNICAS
+   Paleta: Navy #0f172a · Cian #014760 / #38bdf8 · Esmeralda #10b981
+   Tipografía: Plus Jakarta Sans + Inter · Tabular Nums
+   ============================================================================ */
+
+:root {
+	--v-navy: #0f172a;
+	--v-navy-soft: #1e293b;
+	--v-cyan: #014760;
+	--v-cyan-hover: #01364a;
+	--v-sky: #38bdf8;
+	--v-sky-deep: #0284c7;
+	--v-emerald: #10b981;
+	--v-emerald-deep: #047857;
+	--v-amber: #d97706;
+	--v-amber-deep: #b45309;
+	--v-crimson: #dc2626;
+	--v-canvas: #f3f6fa;
+	--v-surface: #ffffff;
+	--v-well: #f8fafc;
+	--v-hover: #eef6fb;
+	--v-text: #0f172a;
+	--v-text-sec: #334155;
+	--v-text-muted: #64748b;
+	--v-border: rgba(15, 23, 42, 0.11);
+	--v-border-strong: rgba(1, 71, 96, 0.24);
+	--v-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+	--v-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+	--v-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+}
+
+:root[data-theme="dark"] {
+	--v-canvas: #090f1c;
+	--v-surface: #0f172a;
+	--v-well: #152036;
+	--v-hover: #1b2b44;
+	--v-text: #f8fafc;
+	--v-text-sec: #cbd5e1;
+	--v-text-muted: #94a3b8;
+	--v-border: rgba(148, 163, 184, 0.18);
+	--v-border-strong: rgba(56, 189, 248, 0.34);
+	--v-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+	--v-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+	--v-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.48);
+}
+
+/* Base y prevención de desborde horizontal */
+body:has(.kanban-shell) {
+	background-color: var(--v-canvas);
+	overflow-x: clip;
+}
+
+.kanban-shell {
+	max-width: 1760px;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 68px 20px 36px;
+	gap: 14px;
+}
+
+.kanban-shell,
+.kanban-shell * {
+	font-family: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, sans-serif;
+	box-sizing: border-box;
+}
+
+.kanban-shell :is(button, a, input, select, summary, [tabindex]):focus-visible {
+	outline: 2px solid var(--v-sky);
+	outline-offset: 2px;
+}
+
+/* ─── Cabecera institucional global ──────────────────────────── */
+.judicial-global-header {
+	background: linear-gradient(90deg, #0f172a 0%, #014760 100%) !important;
+	border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+	box-shadow: 0 2px 12px rgba(15, 23, 42, 0.2);
+}
+
+.judicial-main-nav a.is-active {
+	background: rgba(56, 189, 248, 0.18);
+	color: #ffffff;
+	border-bottom: 2px solid var(--v-sky);
+}
+
+/* ─── Barra única superior (Command Strip) ───────────────────── */
+.kanban-topbar.kanban-topbar--single {
+	background: var(--v-surface);
+	border: 1px solid var(--v-border);
+	border-left: 4px solid var(--v-cyan);
+	border-radius: 10px;
+	padding: 8px 14px;
+	box-shadow: var(--v-shadow-xs);
+	gap: 10px;
+}
+
+.kanban-total-pill {
+	background: var(--v-navy);
+	border: 1px solid var(--v-navy);
+	border-radius: 8px;
+	padding: 5px 12px;
+	gap: 6px;
+	align-items: center;
+}
+
+.kanban-total-pill:hover {
+	background: var(--v-cyan);
+	border-color: var(--v-cyan);
+	box-shadow: var(--v-shadow-xs);
+}
+
+.kanban-total-num {
+	font-size: 0.98rem;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	color: var(--v-sky);
+}
+
+.kanban-total-lbl {
+	font-size: 0.72rem;
+	font-weight: 600;
+	text-transform: none;
+	letter-spacing: 0.01em;
+	color: rgba(248, 250, 252, 0.86);
+}
+
+.visor-live-control {
+	background: var(--v-well);
+	border: 1px solid var(--v-border);
+	border-radius: 8px;
+	padding: 5px 10px;
+	color: var(--v-text);
+	font-size: 0.76rem;
+	font-weight: 600;
+}
+
+.visor-live-control input[type="checkbox"] {
+	accent-color: var(--v-emerald);
+}
+
+/* Botones institucionales de alto contraste */
+.kbtn {
+	border-radius: 7px;
+	font-weight: 600;
+	letter-spacing: -0.005em;
+}
+
+.kbtn--primary {
+	background: var(--v-cyan);
+	color: #ffffff;
+	border: 1px solid var(--v-cyan);
+	box-shadow: 0 1px 3px rgba(1, 71, 96, 0.28);
+}
+
+.kbtn--primary:hover {
+	background: var(--v-navy);
+	border-color: var(--v-navy);
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+}
+
+.kbtn--secondary {
+	background: var(--v-surface);
+	color: var(--v-text);
+	border: 1px solid var(--v-border-strong);
+}
+
+.kbtn--secondary:hover {
+	background: var(--v-hover);
+	border-color: var(--v-cyan);
+	color: var(--v-cyan);
+}
+
+:root[data-theme="dark"] .kbtn--secondary:hover {
+	color: var(--v-sky);
+	border-color: var(--v-sky);
+}
+
+.kbtn--ghost {
+	color: var(--v-cyan);
+	border: 1px solid var(--v-border);
+}
+
+:root[data-theme="dark"] .kbtn--ghost {
+	color: var(--v-sky);
+}
+
+/* Menú de herramientas */
+.visor-tools-menu {
+	background: var(--v-surface);
+	border: 1px solid var(--v-border-strong);
+	box-shadow: var(--v-shadow-md);
+}
+
+/* ─── Panel de Rendimiento (electoral-bar.js) ────────────────── */
+.electoral-tracker-card {
+	background: var(--v-surface);
+	border: 1px solid var(--v-border);
+	border-top: 3px solid var(--v-cyan);
+	border-radius: 10px;
+	padding: 14px 18px;
+	margin: 0;
+	box-shadow: var(--v-shadow-sm);
+	gap: 12px;
+}
+
+.electoral-title-text {
+	font-size: 0.96rem;
+	font-weight: 800;
+	color: var(--v-text);
+	letter-spacing: -0.015em;
+}
+
+.electoral-subtitle {
+	font-size: 0.78rem;
+	color: var(--v-text-muted);
+}
+
+.electoral-range-selector {
+	background: var(--v-well);
+	border: 1px solid var(--v-border);
+	border-radius: 8px;
+	padding: 3px;
+	gap: 3px;
+}
+
+.electoral-range-btn {
+	color: var(--v-text-sec);
+	font-size: 0.76rem;
+	font-weight: 600;
+	padding: 5px 12px;
+	border-radius: 6px;
+}
+
+.electoral-range-btn:hover {
+	color: var(--v-text);
+	background: rgba(1, 71, 96, 0.06);
+}
+
+.electoral-range-btn.is-active {
+	background: var(--v-navy);
+	color: #ffffff;
+	box-shadow: var(--v-shadow-xs);
+}
+
+:root[data-theme="dark"] .electoral-range-btn.is-active {
+	background: var(--v-cyan);
+	color: #ffffff;
+	border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.rend-kpi-grid {
+	gap: 10px;
+	margin-top: 2px;
+}
+
+.rend-kpi-card {
+	background: var(--v-well);
+	border: 1px solid var(--v-border);
+	border-left: 4px solid var(--v-cyan);
+	border-radius: 8px !important;
+	padding: 10px 14px;
+	box-shadow: var(--v-shadow-xs);
+}
+
+.rend-kpi-card.is-done {
+	border-left-color: var(--v-emerald);
+	background: linear-gradient(90deg, rgba(16, 185, 129, 0.07) 0%, var(--v-well) 55%);
+}
+
+.rend-kpi-card.is-progress {
+	border-left-color: var(--v-sky-deep);
+	background: linear-gradient(90deg, rgba(56, 189, 248, 0.09) 0%, var(--v-well) 55%);
+}
+
+.rend-kpi-card.is-new {
+	border-left-color: var(--v-amber);
+	background: linear-gradient(90deg, rgba(217, 119, 6, 0.08) 0%, var(--v-well) 55%);
+}
+
+.rend-kpi-card.is-tel {
+	border-left-color: var(--v-cyan);
+}
+
+.rend-kpi-card.is-progress:hover,
+.rend-kpi-card.is-new:hover {
+	background: var(--v-hover);
+	border-color: var(--v-cyan);
+}
+
+.rend-kpi-label {
+	font-size: 0.76rem;
+	font-weight: 700;
+	color: var(--v-text-sec);
+}
+
+.rend-kpi-value {
+	font-size: 1.32rem;
+	font-weight: 800;
+	color: var(--v-text);
+	letter-spacing: -0.02em;
+}
+
+.rend-kpi-card.is-done .rend-kpi-value {
+	color: var(--v-emerald-deep);
+}
+
+:root[data-theme="dark"] .rend-kpi-card.is-done .rend-kpi-value {
+	color: var(--v-emerald);
+}
+
+.rend-tech-block {
+	margin-top: 4px;
+	padding-top: 10px;
+	border-top: 1px solid var(--v-border);
+}
+
+.rend-tech-title {
+	font-size: 0.8rem;
+	font-weight: 700;
+	color: var(--v-text);
+}
+
+.rend-tech-card {
+	padding: 8px 12px !important;
+	border-radius: 8px !important;
+	border: 1px solid var(--v-border) !important;
+	background: var(--v-surface) !important;
+	color: var(--v-text) !important;
+	min-width: 190px;
+	transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.rend-tech-card:hover {
+	border-color: var(--v-cyan) !important;
+	background: var(--v-hover) !important;
+	box-shadow: var(--v-shadow-xs);
+}
+
+.rend-tech-card.is-active-filter {
+	border-color: var(--v-cyan) !important;
+	box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+	background: var(--v-hover) !important;
+}
+
+.rend-tech-count {
+	font-variant-numeric: tabular-nums;
+	color: var(--v-cyan);
+}
+
+:root[data-theme="dark"] .rend-tech-count {
+	color: var(--v-sky);
+}
+
+.rend-tech-bar {
+	height: 6px;
+	background: rgba(15, 23, 42, 0.09);
+}
+
+:root[data-theme="dark"] .rend-tech-bar {
+	background: rgba(148, 163, 184, 0.18);
+}
+
+/* ─── Centro de Comando (SPEC-008 / visor-cmd.js) ────────────── */
+.vc-workspace {
+	--vc-surface: var(--v-surface);
+	--vc-soft: var(--v-well);
+	--vc-hover: var(--v-hover);
+	--vc-accent: #014760;
+	--vc-accent-hover: #0f172a;
+	--vc-accent-deep: #0f172a;
+	--vc-danger: #dc2626;
+	--vc-ok: #047857;
+	--vc-warn: #b45309;
+	--vc-text-main: var(--v-text);
+	--vc-text-sec: var(--v-text-sec);
+	--vc-text-muted: var(--v-text-muted);
+	--vc-line: var(--v-border);
+	--vc-line-soft: rgba(15, 23, 42, 0.06);
+	margin-top: 0;
+	gap: 12px;
+	font-size: 12.5px;
+}
+
+:root[data-theme="dark"] .vc-workspace {
+	--vc-accent: #38bdf8;
+	--vc-accent-hover: #7dd3fc;
+	--vc-accent-deep: #f8fafc;
+	--vc-ok: #10b981;
+	--vc-warn: #fbbf24;
+	--vc-line-soft: rgba(148, 163, 184, 0.1);
+}
+
+.vc-control-strip {
+	background: var(--v-surface);
+	border: 1px solid var(--v-border);
+	border-radius: 10px !important;
+	padding: 9px 14px;
+	box-shadow: var(--v-shadow-xs);
+	gap: 10px;
+}
+
+.vc-kpi-chip {
+	padding: 6px 12px;
+	border-radius: 7px !important;
+	border: 1px solid var(--v-border);
+	background: var(--v-well);
+	color: var(--v-text-sec);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.vc-kpi-chip:hover {
+	border-color: var(--v-cyan);
+	background: var(--v-hover);
+	color: var(--v-text);
+}
+
+.vc-kpi-chip.is-active {
+	background: var(--v-navy);
+	border-color: var(--v-navy);
+	color: #ffffff;
+	box-shadow: var(--v-shadow-xs);
+}
+
+:root[data-theme="dark"] .vc-kpi-chip.is-active {
+	background: var(--v-cyan);
+	border-color: var(--v-sky);
+	color: #ffffff;
+}
+
+.vc-kpi-chip--urgent:not(.is-active) {
+	border-color: rgba(217, 119, 6, 0.42);
+	background: rgba(217, 119, 6, 0.09);
+	color: #92400e;
+}
+
+:root[data-theme="dark"] .vc-kpi-chip--urgent:not(.is-active) {
+	color: #fbbf24;
+	background: rgba(217, 119, 6, 0.16);
+}
+
+.vc-n {
+	font-variant-numeric: tabular-nums;
+	padding: 1px 7px;
+	background: rgba(15, 23, 42, 0.08);
+	color: var(--v-navy);
+}
+
+:root[data-theme="dark"] .vc-n {
+	background: rgba(56, 189, 248, 0.16);
+	color: var(--v-sky);
+}
+
+.vc-kpi-chip.is-active .vc-n {
+	background: rgba(56, 189, 248, 0.25);
+	color: #ffffff;
+}
+
+.vc-select,
+.vc-search {
+	height: 34px;
+	padding: 0 11px;
+	border-radius: 7px !important;
+	border: 1px solid var(--v-border-strong);
+	background: var(--v-well);
+	font-size: 12.2px;
+}
+
+.vc-select:focus,
+.vc-search:focus {
+	border-color: var(--v-cyan);
+	background: var(--v-surface);
+	box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24);
+}
+
+.vc-section-box {
+	border: 1px solid var(--v-border);
+	border-radius: 10px !important;
+	box-shadow: var(--v-shadow-xs);
+}
+
+.vc-section-head {
+	padding: 10px 14px;
+	background: var(--v-well);
+	border-bottom: 1px solid var(--v-border);
+	font-size: 12.6px;
+	font-weight: 800;
+	color: var(--v-text);
+}
+
+.vc-section-head--pending { border-left: 4px solid var(--v-amber); }
+.vc-section-head--done { border-left: 4px solid var(--v-emerald); }
+.vc-section-head--cancelled { border-left: 4px solid #64748b; }
+
+table.vc-table thead th {
+	padding: 8px 12px;
+	background: var(--v-well);
+	color: var(--v-text-sec);
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: none;
+	letter-spacing: 0.01em;
+}
+
+table.vc-table tbody td {
+	padding: 9px 12px;
+}
+
+.vc-id-tag {
+	font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+	font-size: 11.2px;
+	font-weight: 700;
+	color: var(--v-cyan);
+	background: rgba(1, 71, 96, 0.09);
+	border: 1px solid rgba(1, 71, 96, 0.16);
+	padding: 2px 7px;
+	border-radius: 5px !important;
+}
+
+:root[data-theme="dark"] .vc-id-tag {
+	color: var(--v-sky);
+	background: rgba(56, 189, 248, 0.14);
+	border-color: rgba(56, 189, 248, 0.26);
+}
+
+.vc-p--ALTA { background: var(--v-crimson); }
+.vc-p--MEDIA { background: var(--v-cyan); }
+.vc-p--BAJA { background: var(--v-emerald); }
+
+.vc-st--nueva {
+	background: rgba(217, 119, 6, 0.14);
+	color: #92400e;
+	border: 1px solid rgba(217, 119, 6, 0.28);
+}
+
+.vc-st--proceso {
+	background: rgba(1, 71, 96, 0.12);
+	color: var(--v-cyan);
+	border: 1px solid rgba(1, 71, 96, 0.24);
+}
+
+:root[data-theme="dark"] .vc-st--nueva {
+	background: rgba(217, 119, 6, 0.22);
+	color: #fcd34d;
+}
+
+:root[data-theme="dark"] .vc-st--proceso {
+	background: rgba(56, 189, 248, 0.18);
+	color: var(--v-sky);
+}
+
+.vc-btn-xs {
+	height: 26px;
+	padding: 0 9px;
+	border-radius: 6px !important;
+}
+
+.vc-btn-xs--primary {
+	background: var(--v-cyan);
+	border-color: var(--v-cyan);
+	color: #ffffff;
+}
+
+.vc-btn-xs--primary:hover {
+	background: var(--v-navy);
+	border-color: var(--v-navy);
+}
+
+.vc-btn-xs--ok {
+	background: var(--v-emerald);
+	border-color: var(--v-emerald);
+	color: #052e16;
+	font-weight: 800;
+}
+
+.vc-btn-xs--ok:hover {
+	background: var(--v-emerald-deep);
+	border-color: var(--v-emerald-deep);
+	color: #ffffff;
+}
+
+.vc-user-stats-card {
+	background: linear-gradient(90deg, rgba(1, 71, 96, 0.06) 0%, var(--v-surface) 60%);
+	border: 1px solid var(--v-border-strong);
+	border-left: 4px solid var(--v-cyan);
+	box-shadow: var(--v-shadow-xs);
+}
+
+/* ─── Tablero Kanban de 4 columnas (Responsive, sin desbordes) ─ */
+.kanban-board {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 14px;
+	align-items: start;
+	width: 100%;
+	min-width: 0;
+}
+
+@media (max-width: 1240px) {
+	.kanban-board {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 680px) {
+	.kanban-board {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.kanban-col {
+	background: var(--v-well);
+	border: 1px solid var(--v-border);
+	border-radius: 10px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	box-shadow: var(--v-shadow-xs);
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kanban-col--new       { border-top: 3px solid var(--v-amber); }
+.kanban-col--progress  { border-top: 3px solid var(--v-cyan); }
+.kanban-col--done      { border-top: 3px solid var(--v-emerald); }
+.kanban-col--cancelled { border-top: 3px solid #64748b; }
+
+.kanban-col.drag-over {
+	border-color: var(--v-sky-deep);
+	box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), var(--v-shadow-md);
+}
+
+.kanban-col-header {
+	padding: 11px 14px;
+	background: var(--v-surface);
+	border-bottom: 1px solid var(--v-border);
+	gap: 8px;
+}
+
+.kanban-col-dot--new       { background: var(--v-amber); }
+.kanban-col-dot--progress  { background: var(--v-sky-deep); }
+.kanban-col-dot--done      { background: var(--v-emerald); }
+.kanban-col-dot--cancelled { background: #64748b; }
+
+.kanban-col-title {
+	font-size: 0.86rem;
+	font-weight: 800;
+	text-transform: none;
+	letter-spacing: -0.01em;
+	color: var(--v-text);
+}
+
+.kanban-col-count {
+	font-size: 0.75rem;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	padding: 2px 9px;
+	border-radius: 999px;
+	background: var(--v-well);
+	color: var(--v-text);
+	border: 1px solid var(--v-border);
+}
+
+.kanban-col--done .kanban-col-count {
+	background: rgba(16, 185, 129, 0.12);
+	color: var(--v-emerald-deep);
+	border-color: rgba(16, 185, 129, 0.3);
+}
+
+:root[data-theme="dark"] .kanban-col--done .kanban-col-count {
+	color: var(--v-emerald);
+}
+
+/* Contenedor real de tarjetas (corrige ausencia de padding/gap) */
+.kanban-col-content {
+	padding: 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-height: 140px;
+}
+
+/* Estado vacío cuidado por columna */
+.kanban-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 26px 14px;
+	margin: 2px 0;
+	border: 1.5px dashed var(--v-border-strong);
+	border-radius: 8px;
+	background: var(--v-surface);
+	color: var(--v-text-muted);
+	font-size: 0.8rem;
+	font-weight: 500;
+	text-align: center;
+}
+
+.kanban-empty::before {
+	content: '○';
+	font-size: 1.2rem;
+	line-height: 1;
+	color: var(--v-cyan);
+	opacity: 0.55;
+}
+
+.kanban-col--done .kanban-empty::before {
+	content: '✓';
+	color: var(--v-emerald);
+}
+
+.kanban-col-footer {
+	text-align: center;
+	padding: 10px 8px 4px;
+	font-size: 0.76rem;
+	color: var(--v-text-muted);
+	border-top: 1px dashed var(--v-border);
+	margin-top: 4px;
+}
+
+.kanban-col-footer-link {
+	color: var(--v-cyan);
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+:root[data-theme="dark"] .kanban-col-footer-link {
+	color: var(--v-sky);
+}
+
+/* ─── Tarjetas Kanban (.kcard) con jerarquía operativa clara ─── */
+.kcard {
+	background: var(--v-surface);
+	border: 1px solid var(--v-border);
+	border-radius: 8px;
+	padding: 13px 14px;
+	gap: 9px;
+	box-shadow: var(--v-shadow-xs);
+	transition: border-color 0.14s ease, box-shadow 0.14s ease;
+	min-width: 0;
+}
+
+.kcard:hover {
+	transform: none;
+	border-color: var(--v-border-strong);
+	box-shadow: var(--v-shadow-sm);
+}
+
+.kcard--new       { border-left: 3.5px solid var(--v-amber); }
+.kcard--progress  { border-left: 3.5px solid var(--v-cyan); }
+.kcard--done      { border-left: 3.5px solid var(--v-emerald); opacity: 0.94; }
+.kcard--cancelled { border-left: 3.5px solid #94a3b8; opacity: 0.78; }
+
+.kcard-header {
+	gap: 6px;
+	padding-bottom: 6px;
+	border-bottom: 1px solid var(--v-border);
+}
+
+.kcard-id {
+	font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+	font-size: 0.72rem;
+	font-weight: 800;
+	color: var(--v-cyan);
+	background: rgba(1, 71, 96, 0.08);
+	padding: 2px 6px;
+	border-radius: 5px;
+}
+
+:root[data-theme="dark"] .kcard-id {
+	color: var(--v-sky);
+	background: rgba(56, 189, 248, 0.14);
+}
+
+.kbadge {
+	font-size: 0.68rem;
+	font-weight: 700;
+	text-transform: none;
+	letter-spacing: 0.01em;
+	padding: 2px 7px;
+	border-radius: 5px;
+	line-height: 1.3;
+}
+
+.kbadge--tipo {
+	background: #e0f2fe;
+	color: #014760;
+	border: 1px solid rgba(1, 71, 96, 0.2);
+}
+
+:root[data-theme="dark"] .kbadge--tipo {
+	background: rgba(56, 189, 248, 0.16);
+	color: #38bdf8;
+	border-color: rgba(56, 189, 248, 0.3);
+}
+
+.kbadge--disponible {
+	background: rgba(16, 185, 129, 0.14);
+	color: #047857;
+	border: 1px solid rgba(16, 185, 129, 0.34);
+}
+
+:root[data-theme="dark"] .kbadge--disponible {
+	background: rgba(16, 185, 129, 0.2);
+	color: #34d399;
+}
+
+.kbadge--alta {
+	background: #fef2f2;
+	color: #b91c1c;
+	border-color: #fca5a5;
+}
+
+.kbadge--media {
+	background: #fffbeb;
+	color: #b45309;
+	border-color: #fcd34d;
+}
+
+.kbadge--baja {
+	background: #ecfdf5;
+	color: #047857;
+	border-color: #6ee7b7;
+}
+
+.kbadge--done {
+	background: rgba(16, 185, 129, 0.14);
+	color: #047857;
+	border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+:root[data-theme="dark"] .kbadge--done {
+	background: rgba(16, 185, 129, 0.2);
+	color: #34d399;
+	border-color: rgba(16, 185, 129, 0.4);
+}
+
+.kcard-title {
+	font-size: 0.9rem;
+	font-weight: 700;
+	color: var(--v-text);
+	line-height: 1.38;
+	word-break: break-word;
+}
+
+.kcard-desc {
+	font-size: 0.78rem;
+	color: var(--v-text-sec);
+	line-height: 1.45;
+}
+
+/* Metadatos estructurados: equipo, solicitante, fuero, técnico y hora */
+.kcard-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+	margin-top: 2px;
+}
+
+.kcard-meta-item {
+	font-size: 0.72rem;
+	font-weight: 500;
+	color: var(--v-text-sec);
+	background: var(--v-well);
+	border: 1px solid var(--v-border);
+	border-radius: 5px;
+	padding: 2px 7px;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.kcard-meta-item--fuero {
+	color: var(--v-cyan);
+	background: rgba(1, 71, 96, 0.08);
+	border-color: rgba(1, 71, 96, 0.22);
+	font-weight: 600;
+}
+
+:root[data-theme="dark"] .kcard-meta-item--fuero {
+	color: var(--v-sky);
+	background: rgba(56, 189, 248, 0.14);
+	border-color: rgba(56, 189, 248, 0.28);
+}
+
+.kcard-meta-item--assignee {
+	color: #ffffff;
+	background: var(--v-navy);
+	border-color: var(--v-navy);
+	font-weight: 700;
+}
+
+:root[data-theme="dark"] .kcard-meta-item--assignee {
+	color: #090f1c;
+	background: var(--v-sky);
+	border-color: var(--v-sky);
+}
+
+.kcard-meta-item--date {
+	margin-left: auto;
+	font-variant-numeric: tabular-nums;
+	font-size: 0.7rem;
+	font-weight: 600;
+	color: var(--v-text-muted);
+	background: transparent;
+	border-color: transparent;
+	padding-left: 2px;
+	padding-right: 2px;
+}
+
+.kcard-actions {
+	padding-top: 9px;
+	border-top: 1px solid var(--v-border);
+	gap: 6px;
+}
+
+@media (max-width: 768px) {
+	.kanban-shell {
+		padding: 64px 12px 28px;
+	}
+	.vc-control-strip {
+		padding: 8px 10px;
+	}
+	.vc-today-kpis,
+	.vc-user-query-bar {
+		width: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.kanban-shell *,
+	.kanban-shell *::before,
+	.kanban-shell *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}

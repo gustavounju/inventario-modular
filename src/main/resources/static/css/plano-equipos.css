@@ -1914,6 +1914,190 @@ body.equipos-fullscreen-active .plano-wrapper.is-compact .plano-desks-grid {
 	font-size: 0.8rem;
 }
 
+/* ==========================================================================
+   SPEC-010: ALINEACIÓN VISUAL INSTITUCIONAL DE EQUIPOS Y PLANO FÍSICO
+   Paleta unificada: Navy #0f172a · Cian #014760 / #38bdf8 · Esmeralda #10b981
+   ========================================================================== */
+
+.equipos-fullscreen-modal {
+	background: var(--bg-canvas, #f3f6fa);
+	color: var(--text-primary, #0f172a);
+}
+
+.equipos-unified-bar,
+.plano-toolbar {
+	background: var(--bg-card, #ffffff);
+	border: 1px solid var(--line-hairline, rgba(15, 23, 42, 0.11));
+	border-left: 4px solid #014760;
+	border-radius: 10px;
+	box-shadow: var(--shadow-modern, 0 1px 3px rgba(15, 23, 42, 0.05));
+}
+
+:root[data-theme="dark"] .equipos-unified-bar,
+:root[data-theme="dark"] .plano-toolbar {
+	background: #0f172a;
+	border-color: rgba(148, 163, 184, 0.18);
+	border-left-color: #38bdf8;
+}
+
+.view-switcher-bar {
+	background: var(--bg-card-secondary, #f8fafc);
+	border: 1px solid var(--line-hairline, rgba(15, 23, 42, 0.11));
+}
+
+.view-switch-btn {
+	color: var(--text-secondary, #334155);
+}
+
+.view-switch-btn.is-active {
+	background: #0f172a;
+	color: #ffffff;
+	box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme="dark"] .view-switch-btn.is-active {
+	background: #014760;
+	color: #ffffff;
+	border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.plano-floor-tab {
+	border-color: var(--line-hairline, rgba(15, 23, 42, 0.14));
+	background: var(--bg-card-secondary, #f8fafc);
+	color: var(--text-secondary, #334155);
+}
+
+.plano-floor-tab:hover {
+	border-color: #014760;
+	color: #014760;
+}
+
+.plano-floor-tab.is-active {
+	background: #0f172a;
+	border-color: #0f172a;
+	color: #ffffff;
+	box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+}
+
+:root[data-theme="dark"] .plano-floor-tab:hover {
+	border-color: #38bdf8;
+	color: #38bdf8;
+}
+
+:root[data-theme="dark"] .plano-floor-tab.is-active {
+	background: #014760;
+	border-color: #38bdf8;
+	color: #ffffff;
+}
+
+.plano-floor-count,
+.fuero-mosaico-total-badge {
+	font-variant-numeric: tabular-nums;
+}
+
+/* Menús desplegables y botones de cabecera Equipos */
+.equipos-dd-btn {
+	border-color: var(--line-input, rgba(1, 71, 96, 0.24));
+	color: var(--text-primary, #0f172a);
+}
+
+.equipos-dd-btn:hover {
+	border-color: #014760;
+	color: #014760;
+	background: var(--bg-card-hover, #eef6fb);
+}
+
+.equipos-dd-btn.is-primary {
+	background: #014760;
+	border-color: #014760;
+	color: #ffffff;
+}
+
+.equipos-dd-btn.is-primary:hover {
+	background: #0f172a;
+	border-color: #0f172a;
+	color: #ffffff;
+}
+
+.equipos-dd-menu {
+	background: var(--bg-card, #ffffff);
+	border: 1px solid var(--line-hairline, rgba(15, 23, 42, 0.14));
+}
+
+:root[data-theme="dark"] .equipos-dd-menu {
+	background: #0f172a;
+	border-color: rgba(56, 189, 248, 0.35);
+}
+
+.equipos-dd-item:hover,
+.equipos-dd-item.is-active {
+	background: var(--bg-card-hover, #eef6fb);
+	color: #014760;
+}
+
+:root[data-theme="dark"] .equipos-dd-item:hover,
+:root[data-theme="dark"] .equipos-dd-item.is-active {
+	background: rgba(56, 189, 248, 0.14);
+	color: #38bdf8;
+}
+
+/* Mosaico de Fueros y Salas del Plano */
+.fuero-mosaico-card {
+	background: var(--bg-card, #ffffff);
+	border: 1px solid var(--line-hairline, rgba(15, 23, 42, 0.12));
+	border-top: 3px solid #014760;
+	border-radius: 10px;
+	box-shadow: var(--shadow-modern, 0 1px 3px rgba(15, 23, 42, 0.05));
+}
+
+.fuero-mosaico-card:hover {
+	border-color: rgba(1, 71, 96, 0.32);
+	box-shadow: var(--shadow-modern-hover, 0 8px 20px rgba(15, 23, 42, 0.09));
+}
+
+.fuero-mosaico-card.has-pending {
+	border-top-color: #d97706;
+}
+
+:root[data-theme="dark"] .fuero-mosaico-card {
+	background: #0f172a;
+	border-color: rgba(148, 163, 184, 0.18);
+	border-top-color: #38bdf8;
+}
+
+:root[data-theme="dark"] .fuero-mosaico-card.has-pending {
+	border-top-color: #f59e0b;
+}
+
+.fuero-dep-chip {
+	background: var(--bg-card-secondary, #f8fafc);
+	border: 1px solid var(--line-hairline, rgba(15, 23, 42, 0.1));
+	color: var(--text-secondary, #334155);
+}
+
+.plano-room {
+	background: var(--bg-card, #ffffff);
+	border: 1px solid var(--line-hairline, rgba(15, 23, 42, 0.12));
+	border-radius: 10px;
+}
+
+:root[data-theme="dark"] .plano-room {
+	background: #0f172a;
+	border-color: rgba(148, 163, 184, 0.18);
+}
+
+.plano-room-fuero {
+	background: rgba(1, 71, 96, 0.08);
+	color: #014760;
+	border: 1px solid rgba(1, 71, 96, 0.2);
+}
+
+:root[data-theme="dark"] .plano-room-fuero {
+	background: rgba(56, 189, 248, 0.14);
+	color: #38bdf8;
+	border-color: rgba(56, 189, 248, 0.28);
+}
+
 
 
 

@@ -8,7 +8,7 @@
 	<title>Visor de tareas - Inventario Modular</title>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 	<link rel="stylesheet" th:href="@{/css/admin.css}">
 	<link rel="stylesheet" th:href="@{/css/visor-kanban.css}">
 	<style>
@@ -28,7 +28,7 @@
 		.solicitante-dropdown-item-title { font-size: 0.85rem; font-weight: 600; color: #1e293b; }
 		.solicitante-dropdown-item-sub { font-size: 0.75rem; color: #64748b; }
 		.solicitante-dropdown-status { padding: 10px 12px; font-size: 0.8rem; color: #64748b; text-align: center; }
-		.kbtn--active { background: #0284c7 !important; color: #fff !important; font-weight: 600; }
+		.kbtn--active { background: #014760 !important; color: #ffffff !important; border-color: #014760 !important; font-weight: 700; }
 	</style>
 	<script defer th:src="@{/js/visor-live.js}"></script>
 	<script defer th:src="@{/js/visor-dnd.js}"></script>
@@ -355,7 +355,7 @@
 							<div class="kcard-header">
 								<span class="kcard-id" th:text="'#' + ${tarea.id}">#1</span>
 								<div style="display: flex; gap: 4px; align-items: center;">
-									<span class="kbadge" style="background: rgba(14, 165, 233, 0.2); color: #38bdf8; font-size: 0.68rem; padding: 2px 5px;"
+									<span class="kbadge kbadge--tipo"
 										  th:text="${tarea.tipo != null ? tarea.tipo.etiqueta : 'Incidente'}">Incidente</span>
 									<span class="kbadge kbadge--priority"
 										  th:classappend="${tarea.prioridad.name() == 'ALTA' ? ' kbadge--alta' : (tarea.prioridad.name() == 'BAJA' ? ' kbadge--baja' : ' kbadge--media')}"
@@ -414,7 +414,7 @@
 							<div class="kcard-header">
 								<span class="kcard-id" th:text="'#' + ${tarea.id}">#1</span>
 								<div style="display: flex; gap: 4px; align-items: center;">
-									<span class="kbadge" style="background: rgba(14, 165, 233, 0.2); color: #38bdf8; font-size: 0.68rem; padding: 2px 5px;"
+									<span class="kbadge kbadge--tipo"
 										  th:text="${tarea.tipo != null ? tarea.tipo.etiqueta : 'Incidente'}">Incidente</span>
 									<span class="kbadge kbadge--priority"
 										  th:classappend="${tarea.prioridad.name() == 'ALTA' ? ' kbadge--alta' : (tarea.prioridad.name() == 'BAJA' ? ' kbadge--baja' : ' kbadge--media')}"
@@ -488,11 +488,11 @@
 							<div class="kcard-header">
 								<span class="kcard-id" th:text="'#' + ${tarea.id}">#1</span>
 								<div style="display: flex; gap: 4px; align-items: center;">
-									<span class="kbadge" style="background: rgba(14, 165, 233, 0.2); color: #38bdf8; font-size: 0.68rem; padding: 2px 5px;"
+									<span class="kbadge kbadge--tipo"
 										  th:text="${tarea.tipo != null ? tarea.tipo.etiqueta : 'Incidente'}">Incidente</span>
 									<span class="kbadge kbadge--done">✔ Cerrada</span>
 									<span th:if="${tarea.equipoEstadoCiclo != null and tarea.equipoEstadoCiclo.name() == 'DISPONIBLE'}"
-										  class="kbadge" style="background: rgba(34, 197, 94, 0.2); color: #4ade80; font-size: 0.68rem;">PC Disponible</span>
+										  class="kbadge kbadge--disponible">PC Disponible</span>
 								</div>
 							</div>
 							<h4 class="kcard-title" th:text="${tarea.titulo}">Título de tarea</h4>
@@ -524,9 +524,9 @@
 							</div>
 						</article>
 					</th:block>
-					<div class="kanban-col-footer" th:if="${!esFiltroActivo and !#lists.isEmpty(tareas.?[estado.name() == 'CERRADA'])}" style="text-align: center; padding: 10px 4px; font-size: 0.78rem; color: var(--text-muted, #94a3b8); border-top: 1px dashed rgba(255,255,255,0.1); margin-top: 8px;">
+					<div class="kanban-col-footer" th:if="${!esFiltroActivo and !#lists.isEmpty(tareas.?[estado.name() == 'CERRADA'])}">
 						<span>Mostrando recientes (últimas 30). </span>
-						<a th:href="@{/admin/tareas(estado='CERRADA')}" style="color: #60a5fa; text-decoration: underline;">Ver todas en listado</a>
+						<a th:href="@{/admin/tareas(estado='CERRADA')}" class="kanban-col-footer-link">Ver todas en listado</a>
 					</div>
 				</div>
 			</section>
