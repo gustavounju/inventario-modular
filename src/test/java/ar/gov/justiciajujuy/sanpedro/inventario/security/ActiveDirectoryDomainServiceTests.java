@@ -285,5 +285,36 @@ class ActiveDirectoryDomainServiceTests {
 		verify(ldapOperations, org.mockito.Mockito.times(1)).search(any(String.class), any(String.class),
 				any(SearchControls.class), any(AttributesMapper.class));
 	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void debeCachearConsultaNegativaYNoConsultarLdapEnModoSoloCache() {
+		ActiveDirectoryProperties properties = new ActiveDirectoryProperties();
+		properties.setEnabled(true);
+		properties.setBaseDn("DC=podjudsp,DC=local");
+		properties.setUserSearchBase("OU=USUARIOS,OU=PODJUDSP,DC=podjudsp,DC=local");
+		properties.setUserSearchFilter("(objectClass=user)");
+		LdapOperations ldapOperations = mock(LdapOperations.class);
+
+		when(ldapOperations.search(
+				eq("OU=USUARIOS,OU=PODJUDSP"),
+				any(String.class),
+				any(SearchControls.class),
+				any(AttributesMapper.class)))
+			.thenReturn(List.of());
+
+		ActiveDirectoryDomainService service = new ActiveDirectoryDomainService(properties, ldapOperations);
+
+		// Lectura solo de caché nunca debe disparar consultas LDAP
+		assertThat(service.obtenerFueroDeUsuarioEnCache("usuario.inexistente")).isNull();
+		verify(ldapOperations, org.mockito.Mockito.never()).search(any(String.class), any(String.class),
+				any(SearchControls.class), any(AttributesMapper.class));
+
+		// Dos llamadas reales para un usuario sin resultado en AD solo deben consultar LDAP una vez (caché negativo)
+		assertThat(service.obtenerFueroDeUsuario("usuario.inexistente")).isNull();
+		assertThat(service.obtenerFueroDeUsuario("usuario.inexistente")).isNull();
+		verify(ldapOperations, org.mockito.Mockito.times(1)).search(any(String.class), any(String.class),
+				any(SearchControls.class), any(AttributesMapper.class));
+	}
 }
 
