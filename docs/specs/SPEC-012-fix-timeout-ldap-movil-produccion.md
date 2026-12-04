@@ -1,4 +1,4 @@
-# SPEC-009: Corrección de Timeout (`signal timed out`) en App Móvil en Modo Producción por Tormenta LDAP N+1
+# SPEC-012: Corrección de Timeout (`signal timed out`) en App Móvil en Modo Producción por Tormenta LDAP N+1
 
 - **Estado:** IMPLEMENTADO *(Verificado con tests `*ActiveDirectory*,*Tarea*`)*
 - **Fecha:** 2026-12-04
