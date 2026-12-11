@@ -310,10 +310,10 @@
 	</style>
 </head>
 <body th:attr="data-base=@{/}, data-puede-editar=${puedeEditar}, data-puede-eliminar=${puedeEliminar}">
-<div class="panel-shell">
-	<header th:replace="~{admin/nav :: topbar('Operaciones', 'Base de Soluciones del Taller', 'soluciones')}"></header>
+<main class="shell shell-wide">
+	<section class="status-panel kb-shell" aria-label="Base de Soluciones del Taller">
+		<header th:replace="~{admin/nav :: topbar('Operaciones', 'Base de Soluciones del Taller', 'soluciones')}"></header>
 
-	<main class="panel-content kb-shell">
 		<!-- Barra de búsqueda principal + Alta -->
 		<section class="kb-toolbar" aria-label="Buscador de soluciones">
 			<div class="kb-search-group">
@@ -345,8 +345,8 @@
 
 		<!-- Listado de resultados -->
 		<section id="kb-results" class="kb-list" aria-live="polite"></section>
-	</main>
-</div>
+	</section>
+</main>
 
 <!-- Modal: Crear / Editar Solución -->
 <dialog id="modal-solucion" class="kb-modal">
@@ -398,6 +398,7 @@
 	const csrfHeader = document.querySelector('meta[name="csrf-header"]')?.content || 'X-CSRF-TOKEN';
 
 	let activeTab = 'guardadas';
+	let initialSwitchDone = false;
 	let guardadas = [];
 	let historial = [];
 	let debounceTimer = null;
@@ -456,6 +457,11 @@
 			historial = resH || [];
 			document.getElementById('kb-cnt-guardadas').textContent = String(guardadas.length);
 			document.getElementById('kb-cnt-historial').textContent = String(historial.length);
+			if (!initialSwitchDone && guardadas.length === 0 && historial.length > 0) {
+				activeTab = 'historial';
+				document.querySelectorAll('[data-kb-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.kbTab === 'historial'));
+			}
+			initialSwitchDone = true;
 			render();
 		} catch (e) {
 			document.getElementById('kb-results').innerHTML =
