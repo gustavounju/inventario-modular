@@ -72,6 +72,10 @@
 					<span class="sidebar-icon">VS</span>
 					<span class="sidebar-text">Visor de Tareas</span>
 				</a>
+				<a class="sidebar-link" th:if="${canViewTareas != null ? canViewTareas : true}" th:classappend="${activeModule == 'soluciones'} ? ' is-active' : ''" th:href="@{/admin/soluciones}">
+					<span class="sidebar-icon">BS</span>
+					<span class="sidebar-text">Base de Soluciones</span>
+				</a>
 			</div>
 
 			<!-- Sección 4: Sistema y Auditoría -->

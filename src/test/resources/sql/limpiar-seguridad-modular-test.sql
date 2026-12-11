@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS base_conocimiento_soluciones;
 DROP TABLE IF EXISTS red_ips;
 DROP TABLE IF EXISTS directorio_telefonico;
 DROP TABLE IF EXISTS tareas_avisos;

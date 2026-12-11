@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="csrf-token" th:content="${_csrf.token}">
+	<meta name="csrf-header" th:content="${_csrf.headerName}">
+	<title>Base de Soluciones - Inventario Modular</title>
+	<link rel="stylesheet" th:href="@{/css/admin.css}">
+	<style>
+		.kb-shell {
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+			font-size: 12.5px;
+		}
+		.kb-toolbar {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+			flex-wrap: wrap;
+			background: var(--bg-card, #ffffff);
+			border: 1px solid var(--line-hairline, rgba(1, 71, 96, 0.14));
+			border-radius: 10px !important;
+			padding: 10px 14px;
+		}
+		.kb-search-group {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex: 1 1 420px;
+			flex-wrap: wrap;
+		}
+		.kb-search-input {
+			flex: 1 1 280px;
+			height: 34px;
+			padding: 0 12px;
+			border-radius: 8px !important;
+			border: 1px solid rgba(1, 71, 96, 0.24);
+			background: var(--bg-soft, #f5fafd);
+			font: inherit;
+			font-size: 12.5px;
+			color: var(--text-primary, #102b3a);
+		}
+		.kb-search-input:focus, .kb-select:focus {
+			outline: none;
+			border-color: #006f99;
+			background: var(--bg-card, #ffffff);
+			box-shadow: 0 0 0 2px rgba(0, 111, 153, 0.15);
+		}
+		.kb-select {
+			height: 34px;
+			padding: 0 10px;
+			border-radius: 8px !important;
+			border: 1px solid rgba(1, 71, 96, 0.24);
+			background: var(--bg-soft, #f5fafd);
+			font: inherit;
+			font-size: 12px;
+			font-weight: 600;
+			color: var(--text-primary, #102b3a);
+		}
+		.kb-tabs {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+		.kb-tab {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 6px 12px;
+			border-radius: 8px !important;
+			border: 1px solid rgba(1, 71, 96, 0.14);
+			background: var(--bg-card, #ffffff);
+			color: var(--text-secondary, #365666);
+			font: inherit;
+			font-size: 12px;
+			font-weight: 700;
+			cursor: pointer;
+		}
+		.kb-tab:hover { border-color: #006f99; color: #006f99; }
+		.kb-tab.is-active {
+			background: #006f99;
+			border-color: #006f99;
+			color: #ffffff;
+		}
+		.kb-tab-count {
+			padding: 0 6px;
+			border-radius: 999px !important;
+			font-size: 11px;
+			font-weight: 800;
+			background: rgba(1, 71, 96, 0.1);
+		}
+		.kb-tab.is-active .kb-tab-count { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
+
+		.kb-list {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+		.kb-card {
+			background: var(--bg-card, #ffffff);
+			border: 1px solid var(--line-hairline, rgba(1, 71, 96, 0.14));
+			border-left: 4px solid #006f99;
+			border-radius: 10px !important;
+			padding: 11px 14px;
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+		.kb-card--history { border-left-color: #16a34a; }
+		.kb-card-head {
+			display: flex;
+			align-items: flex-start;
+			justify-content: space-between;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+		.kb-card-title {
+			margin: 0;
+			font-size: 13.5px;
+			font-weight: 800;
+			color: var(--text-primary, #102b3a);
+		}
+		.kb-badges {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			flex-wrap: wrap;
+			margin-top: 3px;
+		}
+		.kb-badge {
+			display: inline-flex;
+			align-items: center;
+			padding: 2px 7px;
+			border-radius: 999px !important;
+			font-size: 10.8px;
+			font-weight: 700;
+			background: rgba(0, 111, 153, 0.1);
+			color: #014760;
+		}
+		.kb-badge--tag {
+			background: rgba(1, 71, 96, 0.06);
+			color: var(--text-secondary, #365666);
+			font-weight: 600;
+		}
+		.kb-badge--task {
+			font-family: ui-monospace, Consolas, monospace;
+			background: rgba(22, 163, 74, 0.12);
+			color: #15803d;
+		}
+		.kb-problem {
+			font-size: 12px;
+			color: var(--text-secondary, #365666);
+			line-height: 1.45;
+		}
+		.kb-solution-box {
+			background: #f0fdf4;
+			border: 1px solid rgba(22, 163, 74, 0.24);
+			border-radius: 8px !important;
+			padding: 9px 12px;
+			font-size: 12.2px;
+			color: #14532d;
+			line-height: 1.5;
+			white-space: pre-wrap;
+		}
+		.kb-card-foot {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			flex-wrap: wrap;
+			padding-top: 6px;
+			border-top: 1px solid rgba(1, 71, 96, 0.07);
+			font-size: 11px;
+			color: var(--text-muted, #5b7482);
+		}
+		.kb-actions {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			flex-wrap: wrap;
+		}
+		.kb-btn {
+			height: 28px;
+			padding: 0 10px;
+			border-radius: 6px !important;
+			border: 1px solid rgba(1, 71, 96, 0.18);
+			background: var(--bg-card, #ffffff);
+			color: var(--text-primary, #102b3a);
+			font: inherit;
+			font-size: 11.5px;
+			font-weight: 700;
+			cursor: pointer;
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+		}
+		.kb-btn:hover { border-color: #006f99; color: #006f99; background: #eaf5fa; }
+		.kb-btn--primary { background: #006f99; border-color: #006f99; color: #ffffff; height: 34px; padding: 0 14px; font-size: 12px; }
+		.kb-btn--primary:hover { background: #005777; color: #ffffff; }
+		.kb-btn--ok { background: #15803d; border-color: #15803d; color: #ffffff; }
+		.kb-btn--ok:hover { background: #166534; color: #ffffff; }
+		.kb-btn--danger { color: #c5142d; border-color: rgba(197, 20, 45, 0.28); }
+		.kb-btn--danger:hover { background: #fee2e2; border-color: #c5142d; color: #c5142d; }
+
+		.kb-empty {
+			text-align: center;
+			padding: 28px 18px;
+			background: var(--bg-card, #ffffff);
+			border: 1px dashed rgba(1, 71, 96, 0.22);
+			border-radius: 10px !important;
+			color: var(--text-muted, #5b7482);
+		}
+		.kb-comments {
+			margin-top: 4px;
+			padding-left: 10px;
+			border-left: 2px solid rgba(1, 71, 96, 0.15);
+			font-size: 11.5px;
+			color: var(--text-secondary, #365666);
+		}
+
+		/* Modal de alta / edición */
+		dialog.kb-modal {
+			border: 1px solid rgba(1, 71, 96, 0.2);
+			border-radius: 12px !important;
+			padding: 0;
+			width: min(640px, 94vw);
+			box-shadow: 0 18px 48px rgba(1, 71, 96, 0.24);
+			background: var(--bg-card, #ffffff);
+			color: var(--text-primary, #102b3a);
+		}
+		dialog.kb-modal::backdrop { background: rgba(1, 35, 50, 0.45); }
+		.kb-modal-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 12px 16px;
+			background: #006f99;
+			color: #ffffff;
+		}
+		.kb-modal-head h3 { margin: 0; font-size: 14px; font-weight: 700; }
+		.kb-modal-body {
+			padding: 14px 16px;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+		.kb-field label {
+			display: block;
+			font-size: 11.5px;
+			font-weight: 700;
+			color: var(--text-secondary, #365666);
+			margin-bottom: 3px;
+		}
+		.kb-field input, .kb-field select, .kb-field textarea {
+			width: 100%;
+			padding: 7px 10px;
+			border-radius: 7px !important;
+			border: 1px solid rgba(1, 71, 96, 0.24);
+			background: var(--bg-soft, #f5fafd);
+			font: inherit;
+			font-size: 12.5px;
+			color: var(--text-primary, #102b3a);
+			box-sizing: border-box;
+		}
+		.kb-modal-foot {
+			display: flex;
+			justify-content: flex-end;
+			gap: 8px;
+			padding: 10px 16px;
+			border-top: 1px solid rgba(1, 71, 96, 0.1);
+			background: var(--bg-soft, #f5fafd);
+		}
+		.kb-toast {
+			position: fixed;
+			bottom: 18px;
+			right: 18px;
+			background: #014760;
+			color: #ffffff;
+			padding: 9px 14px;
+			border-radius: 8px !important;
+			font-size: 12px;
+			font-weight: 700;
+			box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+			z-index: 9999;
+		}
+
+		/* Modo Oscuro */
+		:root[data-theme="dark"] .kb-solution-box {
+			background: rgba(21, 128, 61, 0.18);
+			border-color: rgba(74, 222, 128, 0.3);
+			color: #dcfce7;
+		}
+		:root[data-theme="dark"] .kb-badge {
+			background: rgba(56, 189, 248, 0.16);
+			color: #bae6fd;
+		}
+		:root[data-theme="dark"] .kb-search-input,
+		:root[data-theme="dark"] .kb-select,
+		:root[data-theme="dark"] .kb-field input,
+		:root[data-theme="dark"] .kb-field select,
+		:root[data-theme="dark"] .kb-field textarea {
+			background: #0f172a;
+			color: #f1f5f9;
+			border-color: rgba(148, 163, 184, 0.3);
+		}
+	</style>
+</head>
+<body th:attr="data-base=@{/}, data-puede-editar=${puedeEditar}, data-puede-eliminar=${puedeEliminar}">
+<div class="panel-shell">
+	<header th:replace="~{admin/nav :: topbar('Operaciones', 'Base de Soluciones del Taller', 'soluciones')}"></header>
+
+	<main class="panel-content kb-shell">
+		<!-- Barra de búsqueda principal + Alta -->
+		<section class="kb-toolbar" aria-label="Buscador de soluciones">
+			<div class="kb-search-group">
+				<input id="kb-search" class="kb-search-input" type="search" th:value="${filtroQ}"
+				       placeholder="🔎 Buscar problema similar (ej: impresora atascada, token firma, sigj, sin red, fuente)…"
+				       autocomplete="off" autofocus>
+				<select id="kb-cat-filter" class="kb-select" aria-label="Filtrar por categoría">
+					<option value="">Todas las categorías</option>
+					<option th:each="cat : ${categorias}" th:value="${cat.name()}" th:text="${cat.etiqueta}"
+					        th:selected="${filtroCategoria == cat.name()}">Categoría</option>
+				</select>
+			</div>
+			<button type="button" class="kb-btn kb-btn--primary" id="kb-btn-new" th:if="${puedeEditar}">
+				➕ Nueva Solución
+			</button>
+		</section>
+
+		<!-- Pestañas: Soluciones Guardadas vs Historial de Tareas Resueltas -->
+		<div class="kb-tabs" role="tablist">
+			<button type="button" class="kb-tab is-active" data-kb-tab="guardadas" role="tab">
+				<span>📚 Soluciones Guardadas</span>
+				<span class="kb-tab-count" id="kb-cnt-guardadas" th:text="${#lists.size(solucionesIniciales)}">0</span>
+			</button>
+			<button type="button" class="kb-tab" data-kb-tab="historial" role="tab">
+				<span>🔎 Historial de Tareas Resueltas</span>
+				<span class="kb-tab-count" id="kb-cnt-historial">—</span>
+			</button>
+		</div>
+
+		<!-- Listado de resultados -->
+		<section id="kb-results" class="kb-list" aria-live="polite"></section>
+	</main>
+</div>
+
+<!-- Modal: Crear / Editar Solución -->
+<dialog id="modal-solucion" class="kb-modal">
+	<div class="kb-modal-head">
+		<h3 id="kb-modal-title">Nueva Solución</h3>
+		<button type="button" class="kb-btn" onclick="document.getElementById('modal-solucion').close()">✕</button>
+	</div>
+	<form id="kb-form">
+		<input type="hidden" id="kb-id">
+		<input type="hidden" id="kb-tarea-origen">
+		<div class="kb-modal-body">
+			<div class="kb-field">
+				<label for="kb-titulo">Título del problema *</label>
+				<input id="kb-titulo" type="text" maxlength="180" required placeholder="Ej: Token SafeNet de firma digital no reconocido en SIGJ">
+			</div>
+			<div class="kb-field">
+				<label for="kb-categoria">Categoría *</label>
+				<select id="kb-categoria" required>
+					<option th:each="cat : ${categorias}" th:value="${cat.name()}" th:text="${cat.etiqueta}">Categoría</option>
+				</select>
+			</div>
+			<div class="kb-field">
+				<label for="kb-sintoma">Síntoma / Qué reporta el usuario *</label>
+				<textarea id="kb-sintoma" rows="2" maxlength="1000" required placeholder="Describa brevemente el error o falla que aparece..."></textarea>
+			</div>
+			<div class="kb-field">
+				<label for="kb-solucion">Solución paso a paso *</label>
+				<textarea id="kb-solucion" rows="5" maxlength="3000" required placeholder="Pasos claros para resolverlo rápido la próxima vez..."></textarea>
+			</div>
+			<div class="kb-field">
+				<label for="kb-etiquetas">Palabras clave / etiquetas (separadas por coma)</label>
+				<input id="kb-etiquetas" type="text" maxlength="300" placeholder="Ej: token, safenet, firma, chrome, sigj">
+			</div>
+		</div>
+		<div class="kb-modal-foot">
+			<button type="button" class="kb-btn" onclick="document.getElementById('modal-solucion').close()">Cancelar</button>
+			<button type="submit" class="kb-btn kb-btn--primary" style="height:30px;">Guardar solución</button>
+		</div>
+	</form>
+</dialog>
+
+<script>
+(function () {
+	'use strict';
+	const base = (document.body.dataset.base || '/').replace(/\/?$/, '/');
+	const puedeEditar = document.body.dataset.puedeEditar === 'true';
+	const puedeEliminar = document.body.dataset.puedeEliminar === 'true';
+	const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+	const csrfHeader = document.querySelector('meta[name="csrf-header"]')?.content || 'X-CSRF-TOKEN';
+
+	let activeTab = 'guardadas';
+	let guardadas = [];
+	let historial = [];
+	let debounceTimer = null;
+
+	function esc(s) {
+		if (s == null) return '';
+		return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+	}
+
+	function toast(msg) {
+		const el = document.createElement('div');
+		el.className = 'kb-toast';
+		el.textContent = msg;
+		document.body.appendChild(el);
+		setTimeout(() => el.remove(), 2400);
+	}
+
+	async function apiFetch(path, method = 'GET', body = null) {
+		const opts = {
+			method,
+			credentials: 'same-origin',
+			headers: { Accept: 'application/json' }
+		};
+		if (method !== 'GET') {
+			opts.headers[csrfHeader] = csrfToken;
+			if (body != null) {
+				opts.headers['Content-Type'] = 'application/json';
+				opts.body = JSON.stringify(body);
+			}
+		}
+		const res = await fetch(base + path, opts);
+		if (!res.ok) {
+			let msg = 'Error ' + res.status;
+			try { const j = await res.json(); msg = j.error || j.message || msg; } catch (_) {}
+			throw new Error(msg);
+		}
+		return res.status === 204 ? null : res.json();
+	}
+
+	async function loadAll() {
+		const q = document.getElementById('kb-search').value.trim();
+		const cat = document.getElementById('kb-cat-filter').value;
+		const paramsG = new URLSearchParams();
+		if (q) paramsG.set('q', q);
+		if (cat) paramsG.set('categoria', cat);
+
+		const paramsH = new URLSearchParams();
+		if (q) paramsH.set('q', q);
+
+		try {
+			const [resG, resH] = await Promise.all([
+				apiFetch('api/v1/soluciones' + (paramsG.toString() ? '?' + paramsG : '')),
+				apiFetch('api/v1/soluciones/historial' + (paramsH.toString() ? '?' + paramsH : ''))
+			]);
+			guardadas = resG || [];
+			historial = resH || [];
+			document.getElementById('kb-cnt-guardadas').textContent = String(guardadas.length);
+			document.getElementById('kb-cnt-historial').textContent = String(historial.length);
+			render();
+		} catch (e) {
+			document.getElementById('kb-results').innerHTML =
+				'<div class="kb-empty">Error al buscar soluciones: ' + esc(e.message) + '</div>';
+		}
+	}
+
+	function render() {
+		const box = document.getElementById('kb-results');
+		if (activeTab === 'guardadas') {
+			if (!guardadas.length) {
+				box.innerHTML =
+					'<div class="kb-empty">' +
+						'<strong>No hay soluciones guardadas para esta búsqueda.</strong><br>' +
+						'Podés revisar la pestaña <strong>🔎 Historial de Tareas Resueltas</strong> (' + historial.length + ' coincidencias) o cargar una nueva solución.' +
+					'</div>';
+				return;
+			}
+			box.innerHTML = guardadas.map(s => {
+				const tags = (s.etiquetas || '').split(',').map(t => t.trim()).filter(Boolean)
+					.map(t => '<span class="kb-badge kb-badge--tag">#' + esc(t) + '</span>').join('');
+				const origen = s.tareaOrigenId ? '<span class="kb-badge kb-badge--task">Origen Tarea #' + s.tareaOrigenId + '</span>' : '';
+				return (
+					'<article class="kb-card">' +
+						'<div class="kb-card-head">' +
+							'<div>' +
+								'<h4 class="kb-card-title">' + esc(s.titulo) + '</h4>' +
+								'<div class="kb-badges">' +
+									'<span class="kb-badge">' + esc(s.categoriaEtiqueta) + '</span>' +
+									origen + tags +
+								'</div>' +
+							'</div>' +
+							'<div class="kb-actions">' +
+								'<button type="button" class="kb-btn" data-copy="' + s.id + '">📋 Copiar</button>' +
+								'<button type="button" class="kb-btn" data-util="' + s.id + '">👍 Útil (' + s.vecesUtil + ')</button>' +
+								(puedeEditar ? '<button type="button" class="kb-btn" data-edit="' + s.id + '">✏️ Editar</button>' : '') +
+								(puedeEliminar ? '<button type="button" class="kb-btn kb-btn--danger" data-del="' + s.id + '" title="Eliminar">🗑️</button>' : '') +
+							'</div>' +
+						'</div>' +
+						'<div class="kb-problem"><strong>Problema:</strong> ' + esc(s.sintoma) + '</div>' +
+						'<div class="kb-solution-box"><strong>✔ Solución:</strong>\n' + esc(s.solucion) + '</div>' +
+						'<div class="kb-card-foot">' +
+							'<span>Cargada por <strong>' + esc(s.creadoPor) + '</strong></span>' +
+							'<span>Actualizada: ' + (s.actualizadoEn ? new Date(s.actualizadoEn).toLocaleDateString('es-AR') : '') + '</span>' +
+						'</div>' +
+					'</article>'
+				);
+			}).join('');
+		} else {
+			if (!historial.length) {
+				box.innerHTML = '<div class="kb-empty">No se encontraron tareas cerradas que coincidan con la búsqueda.</div>';
+				return;
+			}
+			box.innerHTML = historial.map(h => {
+				const cierre = h.observacionesCierre || 'Cerrada sin nota detallada.';
+				const comms = (h.comentarios || []).length
+					? '<div class="kb-comments"><strong>Comentarios técnicos:</strong><br>' + h.comentarios.map(c => '• ' + esc(c)).join('<br>') + '</div>'
+					: '';
+				return (
+					'<article class="kb-card kb-card--history">' +
+						'<div class="kb-card-head">' +
+							'<div>' +
+								'<h4 class="kb-card-title">#' + h.tareaId + ' — ' + esc(h.titulo) + '</h4>' +
+								'<div class="kb-badges">' +
+									'<span class="kb-badge kb-badge--task">✔ Resuelta</span>' +
+									'<span class="kb-badge kb-badge--tag">💻 ' + esc(h.equipoNombre) + '</span>' +
+									(h.solicitanteFuero ? '<span class="kb-badge kb-badge--tag">🏛️ ' + esc(h.solicitanteFuero) + '</span>' : '') +
+									(h.responsable ? '<span class="kb-badge kb-badge--tag">🔧 ' + esc(h.responsable) + '</span>' : '') +
+								'</div>' +
+							'</div>' +
+							'<div class="kb-actions">' +
+								(puedeEditar ? '<button type="button" class="kb-btn kb-btn--ok" data-promote="' + h.tareaId + '">⭐ Guardar en Base</button>' : '') +
+							'</div>' +
+						'</div>' +
+						(h.descripcion ? '<div class="kb-problem"><strong>Detalle original:</strong> ' + esc(h.descripcion) + '</div>' : '') +
+						'<div class="kb-solution-box"><strong>✔ Cómo se resolvió (Nota de cierre):</strong>\n' + esc(cierre) + '</div>' +
+						comms +
+						'<div class="kb-card-foot">' +
+							'<span>Tipo: ' + esc(h.tipoEtiqueta) + '</span>' +
+							'<span>Cerrada: ' + (h.cerradoEn ? new Date(h.cerradoEn).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : '') + '</span>' +
+						'</div>' +
+					'</article>'
+				);
+			}).join('');
+		}
+	}
+
+	function openModal(data = null) {
+		const dlg = document.getElementById('modal-solucion');
+		document.getElementById('kb-id').value = data?.id || '';
+		document.getElementById('kb-tarea-origen').value = data?.tareaOrigenId || '';
+		document.getElementById('kb-titulo').value = data?.titulo || '';
+		document.getElementById('kb-categoria').value = data?.categoria || 'OTROS';
+		document.getElementById('kb-sintoma').value = data?.sintoma || '';
+		document.getElementById('kb-solucion').value = data?.solucion || '';
+		document.getElementById('kb-etiquetas').value = data?.etiquetas || '';
+		document.getElementById('kb-modal-title').textContent = data?.id
+			? 'Editar Solución #' + data.id
+			: (data?.tareaOrigenId ? 'Guardar Tarea #' + data.tareaOrigenId + ' en Base de Soluciones' : 'Nueva Solución');
+		dlg.showModal();
+	}
+
+	document.getElementById('kb-btn-new')?.addEventListener('click', () => openModal());
+
+	document.querySelectorAll('[data-kb-tab]').forEach(btn => {
+		btn.addEventListener('click', () => {
+			activeTab = btn.dataset.kbTab;
+			document.querySelectorAll('[data-kb-tab]').forEach(b => b.classList.toggle('is-active', b === btn));
+			render();
+		});
+	});
+
+	document.getElementById('kb-search').addEventListener('input', () => {
+		clearTimeout(debounceTimer);
+		debounceTimer = setTimeout(loadAll, 220);
+	});
+	document.getElementById('kb-cat-filter').addEventListener('change', loadAll);
+
+	document.getElementById('kb-results').addEventListener('click', async (e) => {
+		const copyBtn = e.target.closest('[data-copy]');
+		if (copyBtn) {
+			const s = guardadas.find(x => String(x.id) === copyBtn.dataset.copy);
+			if (s && navigator.clipboard) {
+				await navigator.clipboard.writeText(s.solucion);
+				toast('Solución copiada al portapapeles');
+			}
+			return;
+		}
+		const utilBtn = e.target.closest('[data-util]');
+		if (utilBtn) {
+			try {
+				await apiFetch('api/v1/soluciones/' + utilBtn.dataset.util + '/util', 'POST');
+				toast('¡Marcada como útil!');
+				loadAll();
+			} catch (err) { toast(err.message); }
+			return;
+		}
+		const editBtn = e.target.closest('[data-edit]');
+		if (editBtn) {
+			const s = guardadas.find(x => String(x.id) === editBtn.dataset.edit);
+			if (s) openModal(s);
+			return;
+		}
+		const delBtn = e.target.closest('[data-del]');
+		if (delBtn) {
+			if (!confirm('¿Eliminar esta solución de la Base de Conocimiento?')) return;
+			try {
+				await apiFetch('api/v1/soluciones/' + delBtn.dataset.del, 'DELETE');
+				toast('Solución eliminada');
+				loadAll();
+			} catch (err) { toast(err.message); }
+			return;
+		}
+		const promBtn = e.target.closest('[data-promote]');
+		if (promBtn) {
+			const h = historial.find(x => String(x.tareaId) === promBtn.dataset.promote);
+			if (h) {
+				const extraComms = (h.comentarios || []).length ? '\n\nNotas adicionales:\n- ' + h.comentarios.join('\n- ') : '';
+				openModal({
+					tareaOrigenId: h.tareaId,
+					titulo: h.titulo,
+					categoria: 'OTROS',
+					sintoma: h.descripcion || h.titulo,
+					solucion: (h.observacionesCierre || '') + extraComms,
+					etiquetas: h.equipoNombre && h.equipoNombre !== 'PC genérica' ? h.equipoNombre : ''
+				});
+			}
+		}
+	});
+
+	document.getElementById('kb-form').addEventListener('submit', async (e) => {
+		e.preventDefault();
+		const id = document.getElementById('kb-id').value;
+		const tareaOrigen = document.getElementById('kb-tarea-origen').value;
+		const payload = {
+			titulo: document.getElementById('kb-titulo').value.trim(),
+			categoria: document.getElementById('kb-categoria').value,
+			sintoma: document.getElementById('kb-sintoma').value.trim(),
+			solucion: document.getElementById('kb-solucion').value.trim(),
+			etiquetas: document.getElementById('kb-etiquetas').value.trim() || null,
+			tareaOrigenId: tareaOrigen ? Number(tareaOrigen) : null
+		};
+		try {
+			if (id) {
+				await apiFetch('api/v1/soluciones/' + id, 'PUT', payload);
+				toast('Solución actualizada');
+			} else {
+				await apiFetch('api/v1/soluciones', 'POST', payload);
+				toast('Solución guardada en la Base');
+			}
+			document.getElementById('modal-solucion').close();
+			activeTab = 'guardadas';
+			document.querySelectorAll('[data-kb-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.kbTab === 'guardadas'));
+			loadAll();
+		} catch (err) {
+			alert(err.message);
+		}
+	});
+
+	loadAll();
+})();
+</script>
+</body>
+</html>

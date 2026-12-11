@@ -43,6 +43,7 @@
 		</div>
 		<nav class="judicial-main-nav" aria-label="Navegación principal">
 			<a th:href="@{/admin/tareas/visor}" class="is-active">Tareas</a>
+			<a th:href="@{/admin/soluciones}" th:if="${currentUser != null or (username != null and !username.isEmpty())}">📚 Soluciones</a>
 			<a th:href="@{/admin}" th:if="${!esSoloMovil}">Panel general</a>
 			<a th:href="@{/admin/red-ips}" th:if="${currentUser != null or (username != null and !username.isEmpty())}">🌐 Plano de IPs</a>
 			<a th:href="@{/movil/tareas}">Vista móvil</a>
