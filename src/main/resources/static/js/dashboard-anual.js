@@ -421,5 +421,52 @@
 		}
 	});
 
+	// Tema claro/nocturno y Pantalla Completa nativa del navegador
+	const elBtnTheme = document.getElementById('da-btn-theme');
+	const elThemeIcon = document.getElementById('da-theme-icon');
+	const elThemeLabel = document.getElementById('da-theme-label');
+	const elBtnFs = document.getElementById('da-btn-fullscreen');
+
+	function syncThemeUi() {
+		const current = document.documentElement.getAttribute('data-theme') || 'light';
+		if (elThemeIcon && elThemeLabel) {
+			if (current === 'dark') {
+				elThemeIcon.textContent = '🌙';
+				elThemeLabel.textContent = 'Tema Nocturno';
+			} else {
+				elThemeIcon.textContent = '☀️';
+				elThemeLabel.textContent = 'Tema Claro';
+			}
+		}
+	}
+
+	if (elBtnTheme) {
+		syncThemeUi();
+		elBtnTheme.addEventListener('click', () => {
+			const current = document.documentElement.getAttribute('data-theme') || 'light';
+			const next = current === 'dark' ? 'light' : 'dark';
+			document.documentElement.setAttribute('data-theme', next);
+			try { localStorage.setItem('modular-app-theme-v3', next); } catch (e) {}
+			syncThemeUi();
+		});
+	}
+
+	if (elBtnFs) {
+		function syncFsUi() {
+			elBtnFs.textContent = document.fullscreenElement ? '✕ Salir pantalla completa' : '⛶ Pantalla completa';
+		}
+		elBtnFs.addEventListener('click', () => {
+			if (!document.fullscreenElement) {
+				if (document.documentElement.requestFullscreen) {
+					document.documentElement.requestFullscreen().catch(() => {});
+				}
+			} else if (document.exitFullscreen) {
+				document.exitFullscreen().catch(() => {});
+			}
+		});
+		document.addEventListener('fullscreenchange', syncFsUi);
+		syncFsUi();
+	}
+
 	cargarDatos();
 })();

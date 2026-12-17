@@ -6,11 +6,85 @@
 	<title>Dashboard Anual de Trabajo - Inventario Modular</title>
 	<link rel="stylesheet" th:href="@{/css/admin.css}">
 	<style>
+		/* Modo pantalla completa (100% ancho de viewport, sin sidebar fijo) */
+		body.da-fullscreen-body {
+			margin: 0;
+			padding: 0 !important;
+			background: var(--bg-canvas, #f1f6f9) !important;
+			min-height: 100vh;
+		}
+		.da-topbar {
+			position: sticky;
+			top: 0;
+			z-index: 50;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			flex-wrap: wrap;
+			padding: 10px 18px;
+			background: linear-gradient(90deg, #014760 0%, #006f99 100%);
+			color: #ffffff;
+			box-shadow: 0 2px 8px rgba(1, 30, 44, 0.16);
+		}
+		.da-topbar-left {
+			display: flex;
+			align-items: center;
+			gap: 14px;
+			flex-wrap: wrap;
+		}
+		.da-topbar-title {
+			margin: 0;
+			font-size: 1.05rem;
+			font-weight: 800;
+			letter-spacing: 0.01em;
+			color: #ffffff;
+		}
+		.da-topbar-sub {
+			margin: 0;
+			font-size: 11px;
+			color: rgba(255, 255, 255, 0.8);
+		}
+		.da-topbar-nav {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+		.da-top-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			height: 32px;
+			padding: 0 11px;
+			border-radius: 7px !important;
+			border: 1px solid rgba(255, 255, 255, 0.28);
+			background: rgba(255, 255, 255, 0.12);
+			color: #ffffff;
+			font: inherit;
+			font-size: 12px;
+			font-weight: 700;
+			text-decoration: none;
+			cursor: pointer;
+			transition: background 0.15s ease;
+		}
+		.da-top-btn:hover {
+			background: rgba(255, 255, 255, 0.24);
+			color: #ffffff;
+		}
+		.da-main-full {
+			width: 100%;
+			max-width: none !important;
+			margin: 0 !important;
+			padding: 14px 18px 28px !important;
+			box-sizing: border-box;
+		}
 		.da-shell {
 			display: flex;
 			flex-direction: column;
 			gap: 14px;
 			font-size: 12.5px;
+			width: 100%;
 		}
 		.da-toolbar {
 			display: grid;
@@ -403,6 +477,14 @@
 		}
 
 		/* Tema Nocturno */
+		[data-theme="dark"] body.da-fullscreen-body,
+		[data-theme="dark"] .da-fullscreen-body {
+			background: #0b141b !important;
+		}
+		[data-theme="dark"] .da-topbar {
+			background: linear-gradient(90deg, #09202e 0%, #0d3a52 100%);
+			border-bottom: 1px solid rgba(148, 197, 224, 0.18);
+		}
 		[data-theme="dark"] .da-toolbar,
 		[data-theme="dark"] .da-kpi,
 		[data-theme="dark"] .da-card {
@@ -459,11 +541,42 @@
 		[data-theme="dark"] .da-badge-CANCELADA { background: rgba(148, 163, 184, 0.24); color: #cbd5e1; }
 	</style>
 </head>
-<body>
-	<main class="shell shell-wide">
-		<section class="status-panel admin-users-panel" aria-labelledby="panel-title">
-			<header th:replace="~{admin/nav :: topbar('Reportes y Gestión', 'Dashboard Anual de Trabajo', 'dashboard-anual')}"></header>
+<body class="da-fullscreen-body">
+	<script>
+		(function() {
+			try {
+				var saved = localStorage.getItem('modular-app-theme-v3');
+				var theme = (saved === 'dark' || saved === 'light') ? saved : 'light';
+				document.documentElement.setAttribute('data-theme', theme);
+			} catch (e) {
+				document.documentElement.setAttribute('data-theme', 'light');
+			}
+		})();
+	</script>
 
+	<header class="da-topbar">
+		<div class="da-topbar-left">
+			<div>
+				<h1 class="da-topbar-title" id="panel-title">Dashboard Anual de Trabajo</h1>
+				<p class="da-topbar-sub">Poder Judicial de la Provincia de Jujuy · Análisis interactivo por Técnico, Fuero y Usuario</p>
+			</div>
+		</div>
+		<nav class="da-topbar-nav" aria-label="Navegación del dashboard anual">
+			<a class="da-top-btn" th:href="@{/admin}">Panel General</a>
+			<a class="da-top-btn" th:href="@{/admin/tareas/visor}">Visor de Tareas</a>
+			<a class="da-top-btn" th:href="@{/admin/reportes}">Reportes</a>
+			<button type="button" class="da-top-btn" id="da-btn-theme" title="Alternar Tema Claro / Nocturno">
+				<span id="da-theme-icon">☀️</span>
+				<span id="da-theme-label">Tema Claro</span>
+			</button>
+			<button type="button" class="da-top-btn" id="da-btn-fullscreen" title="Activar o salir de pantalla completa del navegador">
+				⛶ Pantalla completa
+			</button>
+		</nav>
+	</header>
+
+	<main class="da-main-full">
+		<section aria-labelledby="panel-title">
 			<div class="da-shell" id="da-root"
 			     th:data-anio-inicial="${anioInicial}"
 			     th:data-puede-exportar="${puedeExportar}">
