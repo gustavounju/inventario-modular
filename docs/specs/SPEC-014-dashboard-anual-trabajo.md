@@ -57,7 +57,7 @@
   - Promedio mensual de tareas.
 
 ### 2.3. Diseño Visual / UX
-- Sigue el sistema visual institucional (`SPEC-002` / `SPEC-009` en `admin.css`), compatible con **Tema Claro** y **Tema Nocturno** (`data-theme="dark"`), dentro del layout estándar con sidebar (`admin/nav :: topbar`).
+- Sigue el sistema visual institucional (`SPEC-002` / `SPEC-009` en `admin.css`), compatible con **Tema Claro** y **Tema Nocturno** (`data-theme="dark"`), en **modo pantalla completa (100 % del ancho del viewport, sin barra lateral fija ni tope de `max-width`)** con cabecera fija compacta (accesos rápidos a `Panel General`, `Visor de Tareas`, `Reportes`, selector de tema y botón `⛶ Pantalla completa` usando Fullscreen API del navegador).
 - **Estructura de la vista (`/admin/reportes/anual`):**
   1. **Barra de filtros superior:** selector de Año, selector de Técnico, selector de Fuero, buscador de Usuario Solicitante, selector de Estado, chips de filtros activos y botón `Limpiar filtros` + botón `Exportar CSV`.
   2. **Fila de KPIs:** tarjetas compactas con totales y porcentajes del recorte actual.
@@ -115,6 +115,6 @@
 - [x] Al hacer clic en cualquier mes, técnico, fuero o usuario solicitante, todos los demás bloques y la tabla de detalle se actualizan de forma cruzada e inmediata.
 - [x] Permite exportar el recorte filtrado a CSV con nombres unificados.
 - [x] No ejecuta llamadas LDAP de red al cargar el dashboard (`ADR-010`).
-- [x] Funciona correctamente en tema claro y tema nocturno (`data-theme="dark"`), y sin dependencias CDN externas.
+- [x] Funciona correctamente en modo pantalla completa (100 % ancho + botón Fullscreen), en tema claro y tema nocturno (`data-theme="dark"`), y sin dependencias CDN externas.
 - [x] Respeta permisos (`REPORTES:VER` / `TAREAS:VER`) y no rompe flujos existentes.
 - [x] `sh ./mvnw --batch-mode test` finaliza en `BUILD SUCCESS` (201 tests ejecutados, 0 fallos).
