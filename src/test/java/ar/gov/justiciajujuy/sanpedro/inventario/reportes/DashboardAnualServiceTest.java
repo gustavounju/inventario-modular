@@ -1,0 +1,109 @@
+package ar.gov.justiciajujuy.sanpedro.inventario.reportes;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.lang.reflect.Field;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import ar.gov.justiciajujuy.sanpedro.inventario.reportes.DashboardAnualService.DashboardAnualResponse;
+import ar.gov.justiciajujuy.sanpedro.inventario.reportes.DashboardAnualService.FiltrosDashboardAnual;
+import ar.gov.justiciajujuy.sanpedro.inventario.tareas.EstadoTareaTecnica;
+import ar.gov.justiciajujuy.sanpedro.inventario.tareas.PrioridadTareaTecnica;
+import ar.gov.justiciajujuy.sanpedro.inventario.tareas.TareaTecnica;
+import ar.gov.justiciajujuy.sanpedro.inventario.tareas.TareaTecnicaRepository;
+import ar.gov.justiciajujuy.sanpedro.inventario.tareas.TipoTareaTecnica;
+import org.junit.jupiter.api.Test;
+
+class DashboardAnualServiceTest {
+
+	@Test
+	void debeUnificarFmuradYHectorFaridMuradYCalcularFiltrosCruzados() throws Exception {
+		TareaTecnicaRepository repo = mock(TareaTecnicaRepository.class);
+
+		TareaTecnica t1 = crearTarea(1L, "Configurar impresora", "jperez", "Juan Perez", "Civil",
+				"fmurad", EstadoTareaTecnica.CERRADA, TipoTareaTecnica.INCIDENTE,
+				LocalDateTime.of(2026, 3, 10, 9, 0), LocalDateTime.of(2026, 3, 10, 11, 0));
+
+		TareaTecnica t2 = crearTarea(2L, "Actualizar SIGJ", "jperez", "Juan Perez", "Civil",
+				"Hector Farid Murad", EstadoTareaTecnica.CERRADA, TipoTareaTecnica.INCIDENTE,
+				LocalDateTime.of(2026, 3, 12, 8, 0), LocalDateTime.of(2026, 3, 12, 12, 0));
+
+		TareaTecnica t3 = crearTarea(3L, "Alistamiento PC nueva", "fmurad", "Héctor Farid Murad", "Penal",
+				"Héctor Farid Murad", EstadoTareaTecnica.PENDIENTE, TipoTareaTecnica.ALISTAMIENTO,
+				LocalDateTime.of(2026, 5, 4, 10, 0), null);
+
+		TareaTecnica t4 = crearTarea(4L, "Revisar red juzgado", "mgarcia", "Maria Garcia", "Penal",
+				"gmurad", EstadoTareaTecnica.CERRADA, TipoTareaTecnica.INCIDENTE,
+				LocalDateTime.of(2025, 11, 20, 9, 0), LocalDateTime.of(2025, 11, 20, 10, 0));
+
+		when(repo.buscarTodasConEquipo()).thenReturn(List.of(t1, t2, t3, t4));
+
+		DashboardAnualService service = new DashboardAnualService(repo, null, null);
+
+		// 1. Consulta año 2026: t1, t2 y t3 deben unificarse todas en "Hector Farid Murad" (clave fmurad)
+		DashboardAnualResponse resp2026 = service.consultar(new FiltrosDashboardAnual("2026", null, null, null, null, null, null, null));
+
+		assertThat(resp2026.anioSeleccionado()).isEqualTo("2026");
+		assertThat(resp2026.aniosDisponibles()).contains(2026, 2025);
+		assertThat(resp2026.kpis().total()).isEqualTo(3);
+		assertThat(resp2026.kpis().cerradas()).isEqualTo(2);
+		assertThat(resp2026.kpis().pendientes()).isEqualTo(1);
+		assertThat(resp2026.kpis().tiempoPromedioHoras()).isEqualTo(3.0); // (2h + 4h) / 2 = 3.0h
+
+		// Unificacion de tecnico: solo 1 entrada para Hector Farid Murad con 3 tareas
+		assertThat(resp2026.porTecnico()).hasSize(1);
+		assertThat(resp2026.porTecnico().get(0).clave()).isEqualTo("fmurad");
+		assertThat(resp2026.porTecnico().get(0).etiqueta()).isEqualTo("Hector Farid Murad");
+		assertThat(resp2026.porTecnico().get(0).total()).isEqualTo(3);
+
+		// Unificacion de solicitante: fmurad tambien se muestra como Hector Farid Murad
+		assertThat(resp2026.porSolicitante())
+				.anySatisfy(item -> {
+					assertThat(item.clave()).isEqualTo("fmurad");
+					assertThat(item.etiqueta()).isEqualTo("Hector Farid Murad");
+				});
+
+		// 2. Filtro cruzado por mes=3 y fuero="Civil"
+		DashboardAnualResponse respMarzoCivil = service.consultar(
+				new FiltrosDashboardAnual("2026", 3, "Hector Farid Murad", "Civil", null, null, null, null));
+		assertThat(respMarzoCivil.kpis().total()).isEqualTo(2);
+		assertThat(respMarzoCivil.porMes()).hasSize(12);
+		assertThat(respMarzoCivil.porMes().get(2).total()).isEqualTo(2); // Marzo = index 2
+
+		// 3. Exportacion CSV usa nombre canonico Hector Farid Murad
+		String csv = service.exportarCsv(new FiltrosDashboardAnual("2026", null, "fmurad", null, null, null, null, null));
+		assertThat(csv).contains("\"Hector Farid Murad\"");
+		assertThat(csv).doesNotContain(",\"fmurad\",");
+	}
+
+	private TareaTecnica crearTarea(
+			Long id,
+			String titulo,
+			String solUser,
+			String solNombre,
+			String fuero,
+			String responsable,
+			EstadoTareaTecnica estado,
+			TipoTareaTecnica tipo,
+			LocalDateTime creadoEn,
+			LocalDateTime cerradoEn) throws Exception {
+		TareaTecnica t = new TareaTecnica(titulo);
+		t.definirTipo(tipo);
+		t.actualizarDatos(null, titulo, "desc", solUser, solNombre, fuero, PrioridadTareaTecnica.MEDIA, responsable);
+		setField(t, "id", id);
+		setField(t, "estado", estado);
+		setField(t, "creadoEn", creadoEn);
+		setField(t, "cerradoEn", cerradoEn);
+		setField(t, "actualizadoEn", cerradoEn != null ? cerradoEn : creadoEn);
+		return t;
+	}
+
+	private void setField(Object target, String name, Object value) throws Exception {
+		Field f = target.getClass().getDeclaredField(name);
+		f.setAccessible(true);
+		f.set(target, value);
+	}
+}

@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Dashboard Anual de Trabajo - Inventario Modular</title>
+	<link rel="stylesheet" th:href="@{/css/admin.css}">
+	<style>
+		.da-shell {
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
+			font-size: 12.5px;
+		}
+		.da-toolbar {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+			gap: 10px;
+			background: var(--bg-card, #ffffff);
+			border: 1px solid var(--line-hairline, rgba(1, 71, 96, 0.14));
+			border-radius: 10px !important;
+			padding: 12px 14px;
+			align-items: end;
+		}
+		.da-field {
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+		}
+		.da-field label {
+			font-size: 11px;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.03em;
+			color: var(--text-secondary, #365666);
+		}
+		.da-input, .da-select {
+			height: 34px;
+			padding: 0 10px;
+			border-radius: 8px !important;
+			border: 1px solid rgba(1, 71, 96, 0.24);
+			background: var(--bg-soft, #f5fafd);
+			font: inherit;
+			font-size: 12.5px;
+			color: var(--text-primary, #102b3a);
+			width: 100%;
+			box-sizing: border-box;
+		}
+		.da-input:focus, .da-select:focus {
+			outline: none;
+			border-color: #006f99;
+			background: var(--bg-card, #ffffff);
+			box-shadow: 0 0 0 2px rgba(0, 111, 153, 0.16);
+		}
+		.da-toolbar-actions {
+			display: flex;
+			gap: 8px;
+			align-items: center;
+			flex-wrap: wrap;
+		}
+		.da-btn {
+			height: 34px;
+			padding: 0 12px;
+			border-radius: 8px !important;
+			font: inherit;
+			font-size: 12px;
+			font-weight: 700;
+			cursor: pointer;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			text-decoration: none;
+			border: 1px solid rgba(1, 71, 96, 0.22);
+			background: var(--bg-card, #ffffff);
+			color: var(--text-primary, #102b3a);
+			transition: background 0.15s ease, border-color 0.15s ease;
+		}
+		.da-btn:hover {
+			background: var(--bg-soft, #eef6fa);
+			border-color: #006f99;
+		}
+		.da-btn-primary {
+			background: #006f99;
+			color: #ffffff;
+			border-color: #005777;
+		}
+		.da-btn-primary:hover {
+			background: #005777;
+			color: #ffffff;
+		}
+		.da-chips {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			align-items: center;
+		}
+		.da-chip {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 4px 10px;
+			border-radius: 999px !important;
+			background: rgba(0, 111, 153, 0.12);
+			color: #014760;
+			border: 1px solid rgba(0, 111, 153, 0.3);
+			font-size: 11.5px;
+			font-weight: 700;
+		}
+		.da-chip button {
+			background: none;
+			border: none;
+			color: inherit;
+			cursor: pointer;
+			font-weight: 800;
+			padding: 0 2px;
+			line-height: 1;
+		}
+		.da-kpis {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+			gap: 10px;
+		}
+		.da-kpi {
+			background: var(--bg-card, #ffffff);
+			border: 1px solid var(--line-hairline, rgba(1, 71, 96, 0.14));
+			border-left: 4px solid #006f99;
+			border-radius: 10px !important;
+			padding: 12px 14px;
+			display: flex;
+			flex-direction: column;
+			gap: 3px;
+		}
+		.da-kpi-label {
+			font-size: 11px;
+			font-weight: 700;
+			text-transform: uppercase;
+			color: var(--text-secondary, #365666);
+		}
+		.da-kpi-value {
+			font-size: 1.55rem;
+			font-weight: 800;
+			color: var(--text-primary, #102b3a);
+			line-height: 1.15;
+		}
+		.da-kpi-sub {
+			font-size: 11px;
+			color: var(--text-secondary, #537080);
+		}
+		.da-card {
+			background: var(--bg-card, #ffffff);
+			border: 1px solid var(--line-hairline, rgba(1, 71, 96, 0.14));
+			border-radius: 10px !important;
+			padding: 14px;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+		.da-card-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+		.da-card-title {
+			margin: 0;
+			font-size: 0.96rem;
+			font-weight: 800;
+			color: var(--text-primary, #102b3a);
+		}
+		.da-card-sub {
+			margin: 0;
+			font-size: 11.5px;
+			color: var(--text-secondary, #537080);
+		}
+		.da-legend {
+			display: flex;
+			gap: 12px;
+			align-items: center;
+			font-size: 11.5px;
+			color: var(--text-secondary, #365666);
+			flex-wrap: wrap;
+		}
+		.da-legend-dot {
+			display: inline-block;
+			width: 10px;
+			height: 10px;
+			border-radius: 3px !important;
+			margin-right: 4px;
+			vertical-align: middle;
+		}
+		/* Grafico mensual SVG/CSS offline */
+		.da-months-chart {
+			display: grid;
+			grid-template-columns: repeat(12, minmax(40px, 1fr));
+			gap: 8px;
+			align-items: end;
+			height: 185px;
+			padding: 18px 4px 4px;
+			overflow-x: auto;
+		}
+		.da-month-col {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 6px;
+			height: 100%;
+			justify-content: flex-end;
+			cursor: pointer;
+			padding: 4px 2px;
+			border-radius: 8px !important;
+			border: 1px solid transparent;
+			transition: background 0.15s ease, border-color 0.15s ease;
+		}
+		.da-month-col:hover {
+			background: rgba(0, 111, 153, 0.08);
+		}
+		.da-month-col.is-selected {
+			background: rgba(0, 111, 153, 0.14);
+			border-color: #006f99;
+		}
+		.da-month-total {
+			font-size: 11px;
+			font-weight: 800;
+			color: var(--text-primary, #102b3a);
+			min-height: 14px;
+		}
+		.da-month-bar-wrap {
+			width: 100%;
+			max-width: 34px;
+			flex: 1 1 auto;
+			display: flex;
+			flex-direction: column;
+			justify-content: flex-end;
+			background: rgba(1, 71, 96, 0.06);
+			border-radius: 6px !important;
+			overflow: hidden;
+		}
+		.da-bar-seg {
+			width: 100%;
+			transition: height 0.25s ease;
+		}
+		.da-month-label {
+			font-size: 11px;
+			font-weight: 700;
+			color: var(--text-secondary, #365666);
+		}
+		/* Rankings en 3 columnas */
+		.da-rankings-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+			gap: 12px;
+		}
+		.da-secondary-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+			gap: 12px;
+		}
+		.da-rank-list {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			max-height: 360px;
+			overflow-y: auto;
+			padding-right: 2px;
+		}
+		.da-rank-item {
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+			padding: 7px 9px;
+			border-radius: 8px !important;
+			border: 1px solid var(--line-hairline, rgba(1, 71, 96, 0.10));
+			background: var(--bg-soft, #f8fbfd);
+			cursor: pointer;
+			text-align: left;
+			width: 100%;
+			font: inherit;
+			color: var(--text-primary, #102b3a);
+			transition: border-color 0.15s ease, background 0.15s ease;
+		}
+		.da-rank-item:hover {
+			border-color: #006f99;
+			background: rgba(0, 111, 153, 0.06);
+		}
+		.da-rank-item.is-selected {
+			border-color: #006f99;
+			background: rgba(0, 111, 153, 0.14);
+			box-shadow: inset 3px 0 0 #006f99;
+		}
+		.da-rank-top {
+			display: flex;
+			justify-content: space-between;
+			align-items: baseline;
+			gap: 8px;
+		}
+		.da-rank-name {
+			font-weight: 700;
+			font-size: 12.2px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.da-rank-sub {
+			font-size: 11px;
+			color: var(--text-secondary, #537080);
+			margin-left: 4px;
+			font-weight: 500;
+		}
+		.da-rank-stats {
+			font-size: 11.5px;
+			font-weight: 800;
+			white-space: nowrap;
+			color: var(--text-primary, #102b3a);
+		}
+		.da-rank-bar-bg {
+			height: 6px;
+			width: 100%;
+			background: rgba(1, 71, 96, 0.10);
+			border-radius: 999px !important;
+			overflow: hidden;
+		}
+		.da-rank-bar-fill {
+			height: 100%;
+			border-radius: 999px !important;
+		}
+		.da-rank-meta {
+			display: flex;
+			justify-content: space-between;
+			font-size: 10.8px;
+			color: var(--text-secondary, #537080);
+		}
+		/* Tabla drill-down */
+		.da-table-wrap {
+			overflow-x: auto;
+			border: 1px solid var(--line-hairline, rgba(1, 71, 96, 0.12));
+			border-radius: 8px !important;
+		}
+		.da-table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: 12px;
+		}
+		.da-table th {
+			text-align: left;
+			padding: 8px 10px;
+			background: var(--bg-soft, #eef6fa);
+			color: var(--text-secondary, #234555);
+			font-weight: 800;
+			font-size: 11px;
+			text-transform: uppercase;
+			border-bottom: 1px solid var(--line-hairline, rgba(1, 71, 96, 0.14));
+			white-space: nowrap;
+		}
+		.da-table td {
+			padding: 7px 10px;
+			border-bottom: 1px solid var(--line-hairline, rgba(1, 71, 96, 0.08));
+			color: var(--text-primary, #102b3a);
+			vertical-align: top;
+		}
+		.da-table tbody tr:hover {
+			background: rgba(0, 111, 153, 0.04);
+		}
+		.da-link-pill {
+			background: none;
+			border: none;
+			padding: 0;
+			font: inherit;
+			font-weight: 600;
+			color: #006f99;
+			cursor: pointer;
+			text-align: left;
+		}
+		.da-link-pill:hover {
+			text-decoration: underline;
+		}
+		.da-badge {
+			display: inline-block;
+			padding: 2px 7px;
+			border-radius: 999px !important;
+			font-size: 10.5px;
+			font-weight: 700;
+			white-space: nowrap;
+		}
+		.da-badge-CERRADA { background: rgba(16, 185, 129, 0.16); color: #047857; }
+		.da-badge-EN_PROCESO { background: rgba(2, 132, 199, 0.16); color: #0369a1; }
+		.da-badge-PENDIENTE { background: rgba(245, 158, 11, 0.18); color: #b45309; }
+		.da-badge-CANCELADA { background: rgba(148, 163, 184, 0.24); color: #475569; }
+		.da-pagination {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 10px;
+			flex-wrap: wrap;
+			font-size: 12px;
+			color: var(--text-secondary, #365666);
+		}
+		.da-empty {
+			padding: 20px;
+			text-align: center;
+			color: var(--text-secondary, #537080);
+			font-style: italic;
+		}
+
+		/* Tema Nocturno */
+		[data-theme="dark"] .da-toolbar,
+		[data-theme="dark"] .da-kpi,
+		[data-theme="dark"] .da-card {
+			background: #13222d;
+			border-color: rgba(148, 197, 224, 0.18);
+		}
+		[data-theme="dark"] .da-input,
+		[data-theme="dark"] .da-select,
+		[data-theme="dark"] .da-rank-item,
+		[data-theme="dark"] .da-btn {
+			background: #0d1922;
+			color: #e6f1f8;
+			border-color: rgba(148, 197, 224, 0.24);
+		}
+		[data-theme="dark"] .da-btn-primary {
+			background: #0284c7;
+			border-color: #0369a1;
+			color: #ffffff;
+		}
+		[data-theme="dark"] .da-kpi-value,
+		[data-theme="dark"] .da-card-title,
+		[data-theme="dark"] .da-month-total,
+		[data-theme="dark"] .da-rank-stats,
+		[data-theme="dark"] .da-table td {
+			color: #eef6fb;
+		}
+		[data-theme="dark"] .da-kpi-label,
+		[data-theme="dark"] .da-kpi-sub,
+		[data-theme="dark"] .da-card-sub,
+		[data-theme="dark"] .da-month-label,
+		[data-theme="dark"] .da-rank-sub,
+		[data-theme="dark"] .da-rank-meta,
+		[data-theme="dark"] .da-field label,
+		[data-theme="dark"] .da-legend,
+		[data-theme="dark"] .da-pagination {
+			color: #9cb8c9;
+		}
+		[data-theme="dark"] .da-table th {
+			background: #0d1922;
+			color: #b7d3e3;
+			border-bottom-color: rgba(148, 197, 224, 0.18);
+		}
+		[data-theme="dark"] .da-chip {
+			background: rgba(56, 189, 248, 0.18);
+			color: #bae6fd;
+			border-color: rgba(56, 189, 248, 0.35);
+		}
+		[data-theme="dark"] .da-link-pill {
+			color: #38bdf8;
+		}
+		[data-theme="dark"] .da-badge-CERRADA { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+		[data-theme="dark"] .da-badge-EN_PROCESO { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+		[data-theme="dark"] .da-badge-PENDIENTE { background: rgba(245, 158, 11, 0.24); color: #fcd34d; }
+		[data-theme="dark"] .da-badge-CANCELADA { background: rgba(148, 163, 184, 0.24); color: #cbd5e1; }
+	</style>
+</head>
+<body>
+	<main class="shell shell-wide">
+		<section class="status-panel admin-users-panel" aria-labelledby="panel-title">
+			<header th:replace="~{admin/nav :: topbar('Reportes y Gestión', 'Dashboard Anual de Trabajo', 'dashboard-anual')}"></header>
+
+			<div class="da-shell" id="da-root"
+			     th:data-anio-inicial="${anioInicial}"
+			     th:data-puede-exportar="${puedeExportar}">
+
+				<!-- Barra de filtros cruzados -->
+				<section class="da-toolbar" aria-label="Filtros del dashboard anual">
+					<div class="da-field">
+						<label for="da-anio">Año</label>
+						<select id="da-anio" class="da-select"></select>
+					</div>
+					<div class="da-field">
+						<label for="da-tecnico">Técnico (Responsable)</label>
+						<select id="da-tecnico" class="da-select">
+							<option value="">Todos los técnicos</option>
+						</select>
+					</div>
+					<div class="da-field">
+						<label for="da-fuero">Fuero / Juzgado</label>
+						<select id="da-fuero" class="da-select">
+							<option value="">Todos los fueros</option>
+						</select>
+					</div>
+					<div class="da-field">
+						<label for="da-solicitante">Usuario Solicitante</label>
+						<select id="da-solicitante" class="da-select">
+							<option value="">Todos los solicitantes</option>
+						</select>
+					</div>
+					<div class="da-field">
+						<label for="da-estado">Estado</label>
+						<select id="da-estado" class="da-select">
+							<option value="TODAS">Todos los estados</option>
+							<option value="CERRADA">Resueltas (Cerradas)</option>
+							<option value="EN_PROCESO">En Proceso</option>
+							<option value="PENDIENTE">Pendientes</option>
+							<option value="CANCELADA">Canceladas</option>
+						</select>
+					</div>
+					<div class="da-field">
+						<label for="da-q">Buscar</label>
+						<input id="da-q" type="search" class="da-input" placeholder="Título, equipo, #ID...">
+					</div>
+					<div class="da-toolbar-actions">
+						<button type="button" id="da-btn-limpiar" class="da-btn">Limpiar</button>
+						<a th:if="${puedeExportar}" id="da-btn-csv" class="da-btn da-btn-primary" href="/api/v1/reportes/anual.csv">
+							⬇ Exportar CSV
+						</a>
+					</div>
+				</section>
+
+				<!-- Chips de filtros activos -->
+				<div class="da-chips" id="da-chips" style="display: none;" aria-live="polite"></div>
+
+				<!-- KPIs principales -->
+				<section class="da-kpis" aria-label="Indicadores anuales">
+					<article class="da-kpi" style="border-left-color: #006f99;">
+						<span class="da-kpi-label">Total Trabajado</span>
+						<span class="da-kpi-value" id="kpi-total">0</span>
+						<span class="da-kpi-sub" id="kpi-anio-sub">Cargando...</span>
+					</article>
+					<article class="da-kpi" style="border-left-color: #10b981;">
+						<span class="da-kpi-label">Resueltas</span>
+						<span class="da-kpi-value" id="kpi-cerradas">0</span>
+						<span class="da-kpi-sub" id="kpi-pct-resolucion">0% de resolución</span>
+					</article>
+					<article class="da-kpi" style="border-left-color: #f59e0b;">
+						<span class="da-kpi-label">Pendientes / En Proceso</span>
+						<span class="da-kpi-value" id="kpi-abiertas">0</span>
+						<span class="da-kpi-sub" id="kpi-abiertas-sub">0 pend. · 0 en proceso</span>
+					</article>
+					<article class="da-kpi" style="border-left-color: #64748b;">
+						<span class="da-kpi-label">Canceladas</span>
+						<span class="da-kpi-value" id="kpi-canceladas">0</span>
+						<span class="da-kpi-sub">Cerradas sin ejecución</span>
+					</article>
+					<article class="da-kpi" style="border-left-color: #0ea5e9;">
+						<span class="da-kpi-label">Promedio Mensual</span>
+						<span class="da-kpi-value" id="kpi-prom-mes">0</span>
+						<span class="da-kpi-sub">Tareas por mes activo</span>
+					</article>
+					<article class="da-kpi" style="border-left-color: #8b5cf6;">
+						<span class="da-kpi-label">Tiempo Medio Cierre</span>
+						<span class="da-kpi-value" id="kpi-tiempo-medio">—</span>
+						<span class="da-kpi-sub">Desde creación a cierre</span>
+					</article>
+				</section>
+
+				<!-- Evolucion mensual interactiva -->
+				<section class="da-card" aria-labelledby="da-mes-title">
+					<div class="da-card-header">
+						<div>
+							<h2 class="da-card-title" id="da-mes-title">Evolución Mensual (Enero – Diciembre)</h2>
+							<p class="da-card-sub">Hacé clic en cualquier mes para filtrar todo el dashboard por ese mes (clic de nuevo para quitar).</p>
+						</div>
+						<div class="da-legend">
+							<span><i class="da-legend-dot" style="background:#10b981;"></i>Resueltas</span>
+							<span><i class="da-legend-dot" style="background:#f59e0b;"></i>Pendientes / En Proceso</span>
+							<span><i class="da-legend-dot" style="background:#94a3b8;"></i>Canceladas</span>
+						</div>
+					</div>
+					<div class="da-months-chart" id="da-months-chart"></div>
+				</section>
+
+				<!-- Rankings cruzados en 3 ejes: Tecnico, Fuero y Usuario Solicitante -->
+				<section class="da-rankings-grid" aria-label="Rankings interactivos">
+					<article class="da-card">
+						<div class="da-card-header">
+							<div>
+								<h2 class="da-card-title">Por Técnico (Responsable)</h2>
+								<p class="da-card-sub">Identidades unificadas (ej. Hector Farid Murad)</p>
+							</div>
+							<span class="count-badge" id="badge-count-tecnicos">0</span>
+						</div>
+						<div class="da-rank-list" id="rank-tecnicos"></div>
+					</article>
+
+					<article class="da-card">
+						<div class="da-card-header">
+							<div>
+								<h2 class="da-card-title">Por Fuero / Juzgado</h2>
+								<p class="da-card-sub">Demanda por dependencia judicial</p>
+							</div>
+							<span class="count-badge" id="badge-count-fueros">0</span>
+						</div>
+						<div class="da-rank-list" id="rank-fueros"></div>
+					</article>
+
+					<article class="da-card">
+						<div class="da-card-header">
+							<div>
+								<h2 class="da-card-title">Por Usuario Solicitante</h2>
+								<p class="da-card-sub">Clic para ver todo lo trabajado para ese usuario</p>
+							</div>
+							<span class="count-badge" id="badge-count-solicitantes">0</span>
+						</div>
+						<input type="search" id="da-buscar-solicitante" class="da-input" placeholder="Filtrar solicitante en la lista..." style="height: 30px; font-size: 12px;">
+						<div class="da-rank-list" id="rank-solicitantes"></div>
+					</article>
+				</section>
+
+				<!-- Desglose secundario: Tipo y Prioridad -->
+				<section class="da-secondary-grid" aria-label="Distribución por tipo y prioridad">
+					<article class="da-card">
+						<div class="da-card-header">
+							<h2 class="da-card-title">Por Tipo de Tarea</h2>
+							<span class="da-card-sub">Clic para filtrar</span>
+						</div>
+						<div class="da-rank-list" id="rank-tipos" style="max-height: 200px;"></div>
+					</article>
+					<article class="da-card">
+						<div class="da-card-header">
+							<h2 class="da-card-title">Por Prioridad</h2>
+						</div>
+						<div class="da-rank-list" id="rank-prioridades" style="max-height: 200px;"></div>
+					</article>
+				</section>
+
+				<!-- Tabla de detalle drill-down -->
+				<section class="da-card" aria-labelledby="da-tabla-title">
+					<div class="da-card-header">
+						<div>
+							<h2 class="da-card-title" id="da-tabla-title">Detalle de Tareas Filtradas</h2>
+							<p class="da-card-sub" id="da-tabla-sub">Mostrando resultados del período seleccionado</p>
+						</div>
+						<span class="count-badge" id="badge-count-tareas">0 tareas</span>
+					</div>
+					<div class="da-table-wrap">
+						<table class="da-table">
+							<thead>
+								<tr>
+									<th>#</th>
+									<th>Fecha</th>
+									<th>Título / Observación</th>
+									<th>Técnico</th>
+									<th>Solicitante</th>
+									<th>Fuero</th>
+									<th>Equipo</th>
+									<th>Tipo</th>
+									<th>Estado</th>
+								</tr>
+							</thead>
+							<tbody id="da-tabla-body">
+								<tr><td colspan="9" class="da-empty">Cargando datos...</td></tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="da-pagination" id="da-pagination">
+						<span id="da-page-info">Página 1 de 1</span>
+						<div style="display:flex; gap:6px;">
+							<button type="button" class="da-btn" id="da-prev-page" style="height:30px;">← Anterior</button>
+							<button type="button" class="da-btn" id="da-next-page" style="height:30px;">Siguiente →</button>
+						</div>
+					</div>
+				</section>
+			</div>
+		</section>
+	</main>
+
+	<script th:src="@{/js/dashboard-anual.js}"></script>
+</body>
+</html>

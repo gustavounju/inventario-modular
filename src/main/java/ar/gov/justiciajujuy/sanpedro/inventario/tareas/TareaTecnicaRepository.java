@@ -154,6 +154,14 @@ public interface TareaTecnicaRepository extends JpaRepository<TareaTecnica, Long
 			SELECT t
 			FROM TareaTecnica t
 			LEFT JOIN FETCH t.equipo e
+			ORDER BY COALESCE(t.cerradoEn, t.creadoEn) DESC, t.id DESC
+			""")
+	List<TareaTecnica> buscarTodasConEquipo();
+
+	@Query("""
+			SELECT t
+			FROM TareaTecnica t
+			LEFT JOIN FETCH t.equipo e
 			WHERE (e IS NULL OR UPPER(e.nombre) = 'PC-GENERICA')
 			  AND (
 			    (t.solicitanteUsername IS NOT NULL AND TRIM(t.solicitanteUsername) <> '')

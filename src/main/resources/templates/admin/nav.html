@@ -64,6 +64,10 @@
 					<span class="sidebar-icon">RP</span>
 					<span class="sidebar-text">Reportes</span>
 				</a>
+				<a class="sidebar-link" th:if="${(canViewReportes != null and canViewReportes) or (canViewTareas != null and canViewTareas) or (canViewReportes == null and canViewTareas == null)}" th:classappend="${activeModule == 'dashboard-anual'} ? ' is-active' : ''" th:href="@{/admin/reportes/anual}">
+					<span class="sidebar-icon">DA</span>
+					<span class="sidebar-text">Dashboard Anual</span>
+				</a>
 				<a class="sidebar-link" th:if="${canViewTareas != null ? canViewTareas : true}" th:classappend="${activeModule == 'tareas'} ? ' is-active' : ''" th:href="@{/admin/tareas}">
 					<span class="sidebar-icon">TT</span>
 					<span class="sidebar-text">Tareas Técnicas</span>

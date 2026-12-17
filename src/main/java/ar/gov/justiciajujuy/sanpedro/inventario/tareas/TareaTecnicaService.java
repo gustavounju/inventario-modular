@@ -230,105 +230,16 @@ public class TareaTecnicaService {
 		double porcentajeRealizadas = totalTareas > 0 ? (totalRealizadas * 100.0) / totalTareas : 0.0;
 		double porcentajePendientes = totalTareas > 0 ? (totalPendientes * 100.0) / totalTareas : 0.0;
 
-		// SPEC-006: Unificación canónica de técnicos (username <-> nombre completo en BD/AD/heurística)
-		Map<String, String> aliasACanonico = new java.util.HashMap<>();
-		Map<String, String> canonicoANombreVisible = new java.util.HashMap<>();
-
-		if (usuarioSistemaRepository != null) {
-			for (var u : usuarioSistemaRepository.findAll()) {
-				if (u == null || !StringUtils.hasText(u.getUsername())) continue;
-				String uKey = normalizarIdentidadTecnico(u.getUsername());
-				aliasACanonico.put(uKey, uKey);
-				canonicoANombreVisible.putIfAbsent(uKey, u.getUsername().trim());
-				if (StringUtils.hasText(u.getNombreVisible())) {
-					String nv = u.getNombreVisible().trim();
-					String nvKey = normalizarIdentidadTecnico(nv);
-					aliasACanonico.putIfAbsent(nvKey, uKey);
-					if (nv.contains(" ") || !canonicoANombreVisible.get(uKey).contains(" ")) {
-						canonicoANombreVisible.put(uKey, nv);
-					}
-				}
-			}
-		}
-
-		List<String> rawResponsables = cerradas.stream()
-				.map(TareaTecnica::getResponsable)
-				.filter(StringUtils::hasText)
-				.map(String::trim)
-				.distinct()
-				.toList();
-
-		if (activeDirectoryDomainService != null && !rawResponsables.isEmpty()) {
-			Map<String, String> adNombres = activeDirectoryDomainService.resolverNombresVisiblesCacheados(rawResponsables);
-			for (Map.Entry<String, String> adEntry : adNombres.entrySet()) {
-				if (!StringUtils.hasText(adEntry.getKey()) || !StringUtils.hasText(adEntry.getValue())) continue;
-				String rKey = normalizarIdentidadTecnico(adEntry.getKey());
-				String canon = aliasACanonico.getOrDefault(rKey, rKey);
-				aliasACanonico.putIfAbsent(rKey, canon);
-				String adName = adEntry.getValue().trim();
-				aliasACanonico.putIfAbsent(normalizarIdentidadTecnico(adName), canon);
-				String actual = canonicoANombreVisible.get(canon);
-				if (actual == null || !actual.contains(" ")) {
-					canonicoANombreVisible.put(canon, adName);
-				}
-			}
-		}
-
-		// Recopilar posibles usernames cortos (sin espacios) para cruzar con nombres completos históricos (ej. fmurad <-> Hector Farid Murad)
-		java.util.Set<String> usernamesCortos = new java.util.LinkedHashSet<>();
-		for (String canon : aliasACanonico.values()) {
-			if (!canon.contains(" ") && !canon.equals("sin asignar")) {
-				usernamesCortos.add(canon);
-			}
-		}
-		for (String raw : rawResponsables) {
-			String rKey = normalizarIdentidadTecnico(raw);
-			if (!rKey.contains(" ") && !rKey.equals("sin asignar")) {
-				usernamesCortos.add(aliasACanonico.getOrDefault(rKey, rKey));
-			}
-		}
-
-		for (String raw : rawResponsables) {
-			String rKey = normalizarIdentidadTecnico(raw);
-			if (rKey.equals("sin asignar") || !rKey.contains(" ")) continue;
-			if (aliasACanonico.containsKey(rKey)) continue;
-
-			String[] tokens = rKey.split(" ");
-			if (tokens.length < 2) continue;
-			String apellido = tokens[tokens.length - 1];
-			List<String> coincidencias = new ArrayList<>();
-			for (String uCorto : usernamesCortos) {
-				boolean match = false;
-				for (int i = 0; i < tokens.length - 1; i++) {
-					if (!tokens[i].isEmpty() && uCorto.equals(tokens[i].charAt(0) + apellido)) {
-						match = true;
-						break;
-					}
-				}
-				if (match) {
-					coincidencias.add(uCorto);
-				}
-			}
-			if (coincidencias.size() == 1) {
-				String uCanon = coincidencias.get(0);
-				aliasACanonico.put(rKey, uCanon);
-				String actual = canonicoANombreVisible.get(uCanon);
-				if (actual == null || !actual.contains(" ")) {
-					canonicoANombreVisible.put(uCanon, raw);
-				}
-			}
-		}
+		// SPEC-006 / SPEC-014: Unificación canónica compartida (incluye alias explícito fmurad -> Hector Farid Murad)
+		IdentidadTecnicoResolver.Contexto identidadCtx = IdentidadTecnicoResolver.construirContexto(
+				usuarioSistemaRepository, activeDirectoryDomainService, cerradas);
 
 		Map<String, List<TareaTecnica>> tareasPorTecnico = new java.util.LinkedHashMap<>();
+		Map<String, String> canonicoANombreVisible = new java.util.HashMap<>();
 		for (TareaTecnica t : cerradas) {
-			String r = t.getResponsable();
-			String rawClean = (r != null && !r.isBlank()) ? r.trim() : "Sin asignar";
-			String rKey = normalizarIdentidadTecnico(rawClean);
-			String canonKey = "sin asignar".equals(rKey)
-					? "Sin asignar"
-					: aliasACanonico.getOrDefault(rKey, rKey);
-			canonicoANombreVisible.putIfAbsent(canonKey, rawClean);
-			tareasPorTecnico.computeIfAbsent(canonKey, k -> new ArrayList<>()).add(t);
+			IdentidadTecnicoResolver.IdentidadResuelta res = identidadCtx.resolverTecnico(t.getResponsable());
+			canonicoANombreVisible.putIfAbsent(res.clave(), res.nombreVisible());
+			tareasPorTecnico.computeIfAbsent(res.clave(), k -> new ArrayList<>()).add(t);
 		}
 
 		List<Map.Entry<String, List<TareaTecnica>>> ordenados = tareasPorTecnico.entrySet().stream()
@@ -430,9 +341,15 @@ public class TareaTecnicaService {
 
 	private String resolverEtiquetaUsuario(TareaTecnica t) {
 		String n = t.getSolicitanteNombre();
-		if (n != null && !n.isBlank()) return n.trim();
+		if (n != null && !n.isBlank()) {
+			String explicito = IdentidadTecnicoResolver.resolverNombreExplicito(n);
+			return explicito != null ? explicito : n.trim();
+		}
 		String u = t.getSolicitanteUsername();
-		if (u != null && !u.isBlank()) return u.trim();
+		if (u != null && !u.isBlank()) {
+			String explicito = IdentidadTecnicoResolver.resolverNombreExplicito(u);
+			return explicito != null ? explicito : u.trim();
+		}
 		if (t.getTipo() == TipoTareaTecnica.ALISTAMIENTO) return "Taller (Uso interno)";
 		return "Sin solicitante";
 	}
@@ -554,6 +471,10 @@ public class TareaTecnicaService {
 	private String resolverNombreVisibleTecnico(String username) {
 		if (username == null || username.isBlank() || "Sin asignar".equalsIgnoreCase(username)) {
 			return "Sin asignar";
+		}
+		String explicito = IdentidadTecnicoResolver.resolverNombreExplicito(username);
+		if (explicito != null) {
+			return explicito;
 		}
 		if (usuarioSistemaRepository != null) {
 			var opt = usuarioSistemaRepository.findByUsernameIgnoreCase(username);
