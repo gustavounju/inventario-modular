@@ -26,13 +26,14 @@ public final class IdentidadTecnicoResolver {
 	public static final String CLAVE_TALLER_INTERNO = "taller-interno";
 
 	private static final Map<String, String> ALIAS_EXPLICITOS = Map.of(
-			"fmurad", "fmurad",
-			"hector farid murad", "fmurad",
-			"farid murad", "fmurad"
+			"hfmurad", "hfmurad",
+			"fmurad", "hfmurad",
+			"hector farid murad", "hfmurad",
+			"farid murad", "hfmurad"
 	);
 
 	private static final Map<String, String> NOMBRES_EXPLICITOS = Map.of(
-			"fmurad", "Hector Farid Murad"
+			"hfmurad", "Hector Farid Murad"
 	);
 
 	private IdentidadTecnicoResolver() {

@@ -28,7 +28,7 @@ class DashboardAnualServiceTest {
 				LocalDateTime.of(2026, 3, 10, 9, 0), LocalDateTime.of(2026, 3, 10, 11, 0));
 
 		TareaTecnica t2 = crearTarea(2L, "Actualizar SIGJ", "jperez", "Juan Perez", "Civil",
-				"Hector Farid Murad", EstadoTareaTecnica.CERRADA, TipoTareaTecnica.INCIDENTE,
+				"hfmurad", EstadoTareaTecnica.CERRADA, TipoTareaTecnica.INCIDENTE,
 				LocalDateTime.of(2026, 3, 12, 8, 0), LocalDateTime.of(2026, 3, 12, 12, 0));
 
 		TareaTecnica t3 = crearTarea(3L, "Alistamiento PC nueva", "fmurad", "Héctor Farid Murad", "Penal",
@@ -53,16 +53,16 @@ class DashboardAnualServiceTest {
 		assertThat(resp2026.kpis().pendientes()).isEqualTo(1);
 		assertThat(resp2026.kpis().tiempoPromedioHoras()).isEqualTo(3.0); // (2h + 4h) / 2 = 3.0h
 
-		// Unificacion de tecnico: solo 1 entrada para Hector Farid Murad con 3 tareas
+		// Unificacion de tecnico: solo 1 entrada para Hector Farid Murad con 3 tareas bajo clave canonica hfmurad
 		assertThat(resp2026.porTecnico()).hasSize(1);
-		assertThat(resp2026.porTecnico().get(0).clave()).isEqualTo("fmurad");
+		assertThat(resp2026.porTecnico().get(0).clave()).isEqualTo("hfmurad");
 		assertThat(resp2026.porTecnico().get(0).etiqueta()).isEqualTo("Hector Farid Murad");
 		assertThat(resp2026.porTecnico().get(0).total()).isEqualTo(3);
 
-		// Unificacion de solicitante: fmurad tambien se muestra como Hector Farid Murad
+		// Unificacion de solicitante: fmurad tambien se unifica bajo clave hfmurad -> Hector Farid Murad
 		assertThat(resp2026.porSolicitante())
 				.anySatisfy(item -> {
-					assertThat(item.clave()).isEqualTo("fmurad");
+					assertThat(item.clave()).isEqualTo("hfmurad");
 					assertThat(item.etiqueta()).isEqualTo("Hector Farid Murad");
 				});
 
@@ -73,10 +73,11 @@ class DashboardAnualServiceTest {
 		assertThat(respMarzoCivil.porMes()).hasSize(12);
 		assertThat(respMarzoCivil.porMes().get(2).total()).isEqualTo(2); // Marzo = index 2
 
-		// 3. Exportacion CSV usa nombre canonico Hector Farid Murad
-		String csv = service.exportarCsv(new FiltrosDashboardAnual("2026", null, "fmurad", null, null, null, null, null));
+		// 3. Exportacion CSV usa nombre canonico Hector Farid Murad (acepta filtro por hfmurad o alias fmurad)
+		String csv = service.exportarCsv(new FiltrosDashboardAnual("2026", null, "hfmurad", null, null, null, null, null));
 		assertThat(csv).contains("\"Hector Farid Murad\"");
 		assertThat(csv).doesNotContain(",\"fmurad\",");
+		assertThat(csv).doesNotContain(",\"hfmurad\",");
 	}
 
 	private TareaTecnica crearTarea(
