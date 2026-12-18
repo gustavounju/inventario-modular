@@ -8,6 +8,7 @@ import java.lang.reflect.Field;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import ar.gov.justiciajujuy.sanpedro.inventario.equipos.Equipo;
 import ar.gov.justiciajujuy.sanpedro.inventario.reportes.DashboardAnualService.DashboardAnualResponse;
 import ar.gov.justiciajujuy.sanpedro.inventario.reportes.DashboardAnualService.FiltrosDashboardAnual;
 import ar.gov.justiciajujuy.sanpedro.inventario.tareas.EstadoTareaTecnica;
@@ -78,6 +79,38 @@ class DashboardAnualServiceTest {
 		assertThat(csv).contains("\"Hector Farid Murad\"");
 		assertThat(csv).doesNotContain(",\"fmurad\",");
 		assertThat(csv).doesNotContain(",\"hfmurad\",");
+	}
+
+	@Test
+	void debeResolverFueroDesdeEquipoVinculadoYDesdeOtrasTareasDelMismoSolicitante() throws Exception {
+		TareaTecnicaRepository repo = mock(TareaTecnicaRepository.class);
+
+		Equipo equipoCivil = new Equipo("PC-CIVIL-01", "Oficina de Gestion Civil");
+
+		// Tarea 1: tiene "Sin fuero informado" pero esta vinculada a un equipo con fuero real
+		TareaTecnica tVinculada = crearTarea(10L, "Sin audio en PC", "mlopez", "Maria Lopez", "Sin fuero informado",
+				"hfmurad", EstadoTareaTecnica.CERRADA, TipoTareaTecnica.INCIDENTE,
+				LocalDateTime.of(2026, 4, 1, 9, 0), LocalDateTime.of(2026, 4, 1, 10, 0));
+		tVinculada.reasignarEquipo(equipoCivil);
+
+		// Tarea 2: historica sin equipo y con "Sin fuero informado", del mismo solicitante mlopez
+		TareaTecnica tHistorica = crearTarea(11L, "Problema impresora", "mlopez", "Maria Lopez", "Sin fuero informado",
+				"hfmurad", EstadoTareaTecnica.CERRADA, TipoTareaTecnica.INCIDENTE,
+				LocalDateTime.of(2026, 2, 15, 9, 0), LocalDateTime.of(2026, 2, 15, 10, 0));
+
+		when(repo.buscarTodasConEquipo()).thenReturn(List.of(tVinculada, tHistorica));
+
+		DashboardAnualService service = new DashboardAnualService(repo, null, null);
+		DashboardAnualResponse resp = service.consultar(new FiltrosDashboardAnual("2026", null, null, null, null, null, null, null));
+
+		// Ambas tareas deben resolverse a "Oficina de Gestion Civil" y cero en "Sin fuero informado"
+		assertThat(resp.porFuero()).hasSize(1);
+		assertThat(resp.porFuero().get(0).etiqueta()).isEqualTo("Oficina de Gestion Civil");
+		assertThat(resp.porFuero().get(0).total()).isEqualTo(2);
+
+		// Validar tambien el metodo de dominio completarFueroSiFalta
+		tVinculada.completarFueroSiFalta(equipoCivil.getFuero());
+		assertThat(tVinculada.getSolicitanteFuero()).isEqualTo("Oficina de Gestion Civil");
 	}
 
 	private TareaTecnica crearTarea(

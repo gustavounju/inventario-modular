@@ -334,9 +334,27 @@ public class TareaTecnicaService {
 
 	private String resolverEtiquetaFuero(TareaTecnica t) {
 		String f = t.getSolicitanteFuero();
-		if (f != null && !f.isBlank()) return f.trim();
+		if (f != null && !f.isBlank()
+				&& !"Sin fuero informado".equalsIgnoreCase(f.trim())
+				&& !"Sin fuero".equalsIgnoreCase(f.trim())) {
+			return f.trim();
+		}
+		if (t.getEquipo() != null && StringUtils.hasText(t.getEquipo().getFuero())) {
+			String ef = t.getEquipo().getFuero().trim();
+			if (!"Sin fuero informado".equalsIgnoreCase(ef) && !"Sin fuero".equalsIgnoreCase(ef)) {
+				return ef;
+			}
+		}
+		if (activeDirectoryDomainService != null && StringUtils.hasText(t.getSolicitanteUsername())) {
+			String adFuero = activeDirectoryDomainService.obtenerFueroDeUsuarioEnCache(t.getSolicitanteUsername());
+			if (StringUtils.hasText(adFuero)
+					&& !"Sin fuero informado".equalsIgnoreCase(adFuero.trim())
+					&& !"Sin fuero".equalsIgnoreCase(adFuero.trim())) {
+				return adFuero.trim();
+			}
+		}
 		if (t.getTipo() == TipoTareaTecnica.ALISTAMIENTO) return "Taller / Sistemas";
-		return "Sin fuero";
+		return "Sin fuero informado";
 	}
 
 	private String resolverEtiquetaUsuario(TareaTecnica t) {

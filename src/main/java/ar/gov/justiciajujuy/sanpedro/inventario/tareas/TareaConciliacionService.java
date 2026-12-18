@@ -180,6 +180,7 @@ public class TareaConciliacionService {
 			if (tarea != null && nuevoEquipo != null) {
 				String anterior = tarea.getEquipo() != null ? tarea.getEquipo().getNombre() : "PC-GENERICA";
 				tarea.reasignarEquipo(nuevoEquipo);
+				tarea.completarFueroSiFalta(nuevoEquipo.getFuero());
 				tareaTecnicaRepository.save(tarea);
 
 				auditoriaService.registrar(

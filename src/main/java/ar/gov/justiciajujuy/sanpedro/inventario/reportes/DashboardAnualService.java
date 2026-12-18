@@ -170,6 +170,9 @@ public class DashboardAnualService {
 		Set<Integer> aniosSet = new TreeSet<>(Comparator.reverseOrder());
 		aniosSet.add(anioActual);
 
+		// SPEC-016: Mapa de fueros conocidos por solicitante canonico (usuarios + tareas con fuero real/equipo) sin LDAP de red
+		Map<String, String> fueroConocidoPorSolicitante = construirMapaFuerosConocidos(todas, identidadCtx);
+
 		List<TareaNormalizada> normalizadas = new ArrayList<>(todas.size());
 		for (TareaTecnica t : todas) {
 			LocalDateTime ref = fechaReferencia(t);
@@ -180,7 +183,7 @@ public class DashboardAnualService {
 			IdentidadResuelta tec = identidadCtx.resolverTecnico(t.getResponsable());
 			IdentidadResuelta sol = identidadCtx.resolverSolicitante(
 					t.getSolicitanteUsername(), t.getSolicitanteNombre(), t.getTipo());
-			String fuero = resolverFuero(t);
+			String fuero = resolverFuero(t, sol, fueroConocidoPorSolicitante);
 			String equipo = (t.getEquipo() != null && StringUtils.hasText(t.getEquipo().getNombre()))
 					? t.getEquipo().getNombre().trim()
 					: "PC genérica";
@@ -366,14 +369,71 @@ public class DashboardAnualService {
 		return ctx.resolverSolicitante(clean, clean, null).clave();
 	}
 
-	private String resolverFuero(TareaTecnica t) {
-		if (StringUtils.hasText(t.getSolicitanteFuero())) {
+	private boolean esFueroValido(String fuero) {
+		if (!StringUtils.hasText(fuero)) {
+			return false;
+		}
+		String limpio = fuero.trim();
+		return !"Sin fuero informado".equalsIgnoreCase(limpio) && !"Sin fuero".equalsIgnoreCase(limpio);
+	}
+
+	private Map<String, String> construirMapaFuerosConocidos(
+			List<TareaTecnica> todas,
+			IdentidadTecnicoResolver.Contexto identidadCtx) {
+		Map<String, String> mapa = new LinkedHashMap<>();
+
+		if (usuarioSistemaRepository != null) {
+			for (var u : usuarioSistemaRepository.findAll()) {
+				if (u != null && StringUtils.hasText(u.getUsername()) && esFueroValido(u.getFuero())) {
+					IdentidadResuelta sol = identidadCtx.resolverSolicitante(u.getUsername(), u.getNombreVisible(), null);
+					mapa.putIfAbsent(sol.clave(), u.getFuero().trim());
+				}
+			}
+		}
+
+		// Las tareas ya vienen ordenadas de mas reciente a mas antigua
+		for (TareaTecnica t : todas) {
+			IdentidadResuelta sol = identidadCtx.resolverSolicitante(
+					t.getSolicitanteUsername(), t.getSolicitanteNombre(), t.getTipo());
+			if (IdentidadTecnicoResolver.CLAVE_SIN_SOLICITANTE.equals(sol.clave())
+					|| IdentidadTecnicoResolver.CLAVE_TALLER_INTERNO.equals(sol.clave())) {
+				continue;
+			}
+			if (esFueroValido(t.getSolicitanteFuero())) {
+				mapa.putIfAbsent(sol.clave(), t.getSolicitanteFuero().trim());
+			} else if (t.getEquipo() != null && esFueroValido(t.getEquipo().getFuero())) {
+				mapa.putIfAbsent(sol.clave(), t.getEquipo().getFuero().trim());
+			}
+		}
+		return mapa;
+	}
+
+	private String resolverFuero(
+			TareaTecnica t,
+			IdentidadResuelta solicitante,
+			Map<String, String> fueroConocidoPorSolicitante) {
+		if (esFueroValido(t.getSolicitanteFuero())) {
 			return t.getSolicitanteFuero().trim();
+		}
+		if (t.getEquipo() != null && esFueroValido(t.getEquipo().getFuero())) {
+			return t.getEquipo().getFuero().trim();
+		}
+		if (activeDirectoryDomainService != null && StringUtils.hasText(t.getSolicitanteUsername())) {
+			String adFuero = activeDirectoryDomainService.obtenerFueroDeUsuarioEnCache(t.getSolicitanteUsername());
+			if (esFueroValido(adFuero)) {
+				return adFuero.trim();
+			}
+		}
+		if (solicitante != null && fueroConocidoPorSolicitante != null) {
+			String conocido = fueroConocidoPorSolicitante.get(solicitante.clave());
+			if (esFueroValido(conocido)) {
+				return conocido;
+			}
 		}
 		if (t.getTipo() == TipoTareaTecnica.ALISTAMIENTO) {
 			return "Taller / Sistemas";
 		}
-		return "Sin fuero";
+		return "Sin fuero informado";
 	}
 
 	private boolean coincideTexto(TareaNormalizada tn, String qNorm) {

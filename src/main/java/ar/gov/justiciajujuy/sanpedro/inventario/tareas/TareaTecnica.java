@@ -132,6 +132,22 @@ public class TareaTecnica {
 		this.equipo = equipo;
 	}
 
+	public void completarFueroSiFalta(String nuevoFuero) {
+		if (nuevoFuero == null || nuevoFuero.isBlank()) {
+			return;
+		}
+		String limpio = nuevoFuero.trim();
+		if ("Sin fuero informado".equalsIgnoreCase(limpio) || "Sin fuero".equalsIgnoreCase(limpio)) {
+			return;
+		}
+		if (this.solicitanteFuero == null
+				|| this.solicitanteFuero.isBlank()
+				|| "Sin fuero informado".equalsIgnoreCase(this.solicitanteFuero.trim())
+				|| "Sin fuero".equalsIgnoreCase(this.solicitanteFuero.trim())) {
+			this.solicitanteFuero = limpio;
+		}
+	}
+
 	public void cambiarEstado(EstadoTareaTecnica estado, String observacionesCierre) {
 		this.estado = estado;
 		this.observacionesCierre = observacionesCierre;
